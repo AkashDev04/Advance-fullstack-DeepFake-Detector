@@ -1,0 +1,34 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "DeepFake Forensics API", "version": "0.1.0" },
+  "paths": {
+    "/api/health": {
+      "get": { "summary": "Health check", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/auth/register": {
+      "post": { "summary": "Register a new user", "responses": { "201": { "description": "Created" }, "409": { "description": "Email already registered" } } }
+    },
+    "/api/auth/login": {
+      "post": { "summary": "Log in", "responses": { "200": { "description": "OK" }, "401": { "description": "Invalid credentials" } } }
+    },
+    "/api/analyses": {
+      "post": {
+        "summary": "Upload an image for analysis (auth required)",
+        "requestBody": { "content": { "multipart/form-data": { "schema": { "type": "object", "properties": { "file": { "type": "string", "format": "binary" } } } } } },
+        "responses": { "201": { "description": "Created" }, "401": { "description": "Unauthorized" }, "502": { "description": "ML service unavailable" } }
+      },
+      "get": { "summary": "List your analysis history (auth required)", "responses": { "200": { "description": "OK" } } }
+    },
+    "/api/analyses/{id}": {
+      "get": {
+        "summary": "Get one analysis (auth required)",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
+        "responses": { "200": { "description": "OK" }, "404": { "description": "Not found" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": { "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" } }
+  },
+  "security": [{ "bearerAuth": [] }]
+}

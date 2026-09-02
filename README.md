@@ -56,3 +56,12 @@ Docker Compose arrives in Module 6, once all three services have real functional
   with an explicit disclaimer, never fused into the model's confidence score.
 - Face-box drawing is now a separate, optional UI helper (`detect_face_box`), not baked into
   the Grad-CAM algorithm.
+
+## Module 3 notes (Node backend)
+- `backend/` is now functional: `/api/health`, `/api/auth/register`, `/api/auth/login` (JWT),
+  `/api/analyses` (upload -> proxies to ml-service -> persists to Mongo -> history),
+  `/api/forensics` (proxies ELA/Ghost/DCT), Swagger UI at `/api/docs`.
+- Auth is optional-by-default: uploading/viewing works without logging in (matches the original
+  single-user tool); logging in scopes your history to your account.
+- Rate-limited at 20 uploads/minute since each one triggers real inference on the ML service.
+- Verified: `npx tsc --noEmit` and `npx eslint` both pass clean, `npm run build` produces `dist/`.

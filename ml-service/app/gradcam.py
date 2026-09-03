@@ -57,28 +57,26 @@ def compute_gradcam(
 
         w0, h0 = image.size
         cam_resized = cv2.resize(cam, (w0, h0))
-        overlay = _colorize_overlay(image, cam_resized, verdict)
+        overlay = _colorize_overlay(image, cam_resized)
         return overlay, cam_resized
     except Exception:
         logger.exception("Grad-CAM computation failed")
         return None, None
 
 
-def _colorize_overlay(image: Image.Image, cam: np.ndarray, verdict: str) -> Image.Image:
-    original = np.array(image.convert("RGB"), dtype=np.float32)
-    heat = np.zeros_like(original)
-    if verdict == "FAKE":
-        heat[:, :, 0] = cam * 255
-        heat[:, :, 1] = cam * 100
-        heat[:, :, 2] = cam * 15
-        alpha = (0.35 + cam * 0.4)[:, :, None]
-    else:
-        heat[:, :, 0] = cam * 10
-        heat[:, :, 1] = cam * 210
-        heat[:, :, 2] = cam * 130
-        alpha = (0.22 + cam * 0.28)[:, :, None]
-    alpha = np.clip(alpha, 0, 0.8)
-    blended = np.clip(original * (1 - alpha) + heat * alpha, 0, 255).astype(np.uint8)
+def _colorize_overlay(image: Image.Image, cam: np.ndarray) -> Image.Image:
+    """Renders the attention map with OpenCV's TURBO colormap (blue = low
+    attention, through green/yellow, to red = high attention) — the same
+    convention most published Grad-CAM visualizations use, rather than a
+    hand-rolled two-tone tint. Still derived from the same real CAM values;
+    only the rendering changed."""
+    original = np.array(image.convert("RGB"), dtype=np.uint8)
+    cam_u8 = np.clip(cam * 255, 0, 255).astype(np.uint8)
+    heat_bgr = cv2.applyColorMap(cam_u8, cv2.COLORMAP_TURBO)
+    heat_rgb = cv2.cvtColor(heat_bgr, cv2.COLOR_BGR2RGB).astype(np.float32)
+
+    alpha = np.clip(0.15 + cam * 0.55, 0, 0.7)[:, :, None]
+    blended = np.clip(original.astype(np.float32) * (1 - alpha) + heat_rgb * alpha, 0, 255).astype(np.uint8)
     return Image.fromarray(blended)
 
 

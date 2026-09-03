@@ -1,17 +1,19 @@
 import { Link } from "react-router-dom";
-import { ScanPanel } from "./ScanPanel";
+import { ScanVisual } from "./ScanVisual";
 import "./Hero.css";
 
 export function Hero() {
   return (
     <section className="hero">
       <div>
-        <p className="hero__eyebrow">Media authenticity, explained</p>
-        <h1 className="hero__title">See what the model sees.</h1>
+        <p className="hero__eyebrow">Media → Analysis → Evidence → Verdict</p>
+        <h1 className="hero__title">
+          See <span className="hero__title-accent">why</span>, not just what.
+        </h1>
         <p className="hero__lede">
-          Upload an image and get a verdict you can actually interrogate — a trained neural
-          classifier, a Grad-CAM map of what it looked at, and a clearly-labeled set of
-          supplementary forensic signals. Built to show its work, not just a score.
+          Most detectors hand you a percentage and ask you to trust it. This one shows the
+          attention map, the compression evidence, and the reasoning behind every verdict —
+          so you can actually check its work.
         </p>
         <div className="hero__actions">
           <Link to="/app" className="btn btn--primary">
@@ -23,20 +25,24 @@ export function Hero() {
         </div>
         <div className="hero__stats">
           <div>
+            <span className="hero__stat-value">95.8%</span>
+            <span className="hero__stat-label">Accuracy on the portrait test set</span>
+          </div>
+          <div>
             <span className="hero__stat-value">~102,800</span>
-            <span className="hero__stat-label">TRAINING IMAGES, BALANCED</span>
+            <span className="hero__stat-label">Training images, balanced</span>
           </div>
           <div>
             <span className="hero__stat-value">6</span>
-            <span className="hero__stat-label">CONTINUAL-LEARNING PHASES</span>
+            <span className="hero__stat-label">Continual-learning phases</span>
           </div>
           <div>
-            <span className="hero__stat-value">3</span>
-            <span className="hero__stat-label">SUPPLEMENTARY SIGNALS</span>
+            <span className="hero__stat-value">4</span>
+            <span className="hero__stat-label">Signals feeding every verdict</span>
           </div>
         </div>
       </div>
-      <ScanPanel />
+      <ScanVisual />
     </section>
   );
 }

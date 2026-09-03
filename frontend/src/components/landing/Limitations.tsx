@@ -1,16 +1,13 @@
 import "./Limitations.css";
 
 const ITEMS = [
+  { label: "Single images only", text: "Video, batch analysis, and audio deepfakes aren't handled yet — one image at a time." },
   {
-    label: "SINGLE IMAGES ONLY",
-    text: "Video, batch analysis, and audio deepfakes aren't handled yet.",
+    label: "Trained primarily on portraits",
+    text: "The classifier was trained on a balanced real/fake portrait dataset, achieving 95.8% accuracy on that portrait test set. Accuracy on non-portrait images (landscapes, objects, screenshots) hasn't been separately measured — for the most reliable results, analyze portrait / headshot photos.",
   },
   {
-    label: "NO PUBLISHED ACCURACY",
-    text: "Formal precision/recall numbers on a held-out test set aren't published yet — that's an active part of the roadmap, not a claim we're making today.",
-  },
-  {
-    label: "A SIGNAL, NOT A VERDICT OF RECORD",
+    label: "A signal, not a verdict of record",
     text: "Treat this as one strong input to a human decision, not a final ruling on authenticity.",
   },
 ];
@@ -20,8 +17,8 @@ export function Limitations() {
     <section className="section">
       <div className="section__inner">
         <div className="section__head">
-          <p className="section__kicker">LIMITATIONS</p>
-          <h2 className="section__title">What this doesn't do — on purpose, stated plainly</h2>
+          <p className="section__kicker">Limitations</p>
+          <h2 className="section__title">What this doesn't do — stated plainly, on purpose</h2>
         </div>
         <div className="limitations">
           {ITEMS.map((item) => (

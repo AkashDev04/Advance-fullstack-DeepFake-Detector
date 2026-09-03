@@ -1,0 +1,29 @@
+.evidence { margin-top: 24px; }
+.evidence__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+.evidence__title { font-size: 0.8rem; color: var(--text-tertiary); margin: 0; }
+.evidence__error { font-size: 0.85rem; color: var(--verdict-fake); margin: 10px 0 0; }
+
+.evidence__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+
+.evidence-card { padding: 20px; }
+.evidence-card img { border-radius: var(--radius-sm); margin-bottom: 14px; }
+.evidence-card__head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+.evidence-card__name { font-size: 0.78rem; font-weight: 600; color: var(--accent-cyan); margin: 0; }
+.evidence-card__status { font-size: 0.7rem; font-weight: 600; }
+.evidence-card__status--elevated { color: var(--verdict-amber); }
+.evidence-card__status--normal { color: var(--verdict-real); }
+
+.evidence-meter { margin-bottom: 12px; }
+.evidence-meter__head { display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-tertiary); margin-bottom: 5px; }
+.evidence-meter__track { position: relative; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.06); }
+.evidence-meter__fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet)); }
+.evidence-meter__threshold { position: absolute; top: -2px; width: 2px; height: 10px; background: var(--verdict-amber); }
+
+.evidence-card__disclaimer { font-size: 0.74rem; color: var(--text-tertiary); border-top: 1px solid var(--line); padding-top: 12px; margin: 4px 0 0; line-height: 1.5; }
+
+@media (max-width: 860px) { .evidence__grid { grid-template-columns: 1fr; } }
+
+.evidence-card__meta-list { font-size: 0.78rem; color: var(--text-secondary); margin: 0 0 12px; line-height: 1.7; }
+.evidence-card__meta-list div { display: flex; justify-content: space-between; gap: 10px; }
+.evidence-card__meta-list span:first-child { color: var(--text-tertiary); }
+.evidence__loading { font-size: 0.85rem; color: var(--text-tertiary); }

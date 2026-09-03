@@ -89,3 +89,47 @@ Docker Compose arrives in Module 6, once all three services have real functional
 - Not yet smoke-tested end-to-end against a live Mongo + your real checkpoint in this sandbox —
   that needs a running Mongo instance and your .pt file, neither of which exist here. Worth
   doing on your machine before Module 6 (Docker) locks the wiring in.
+
+## Module 4/5 redesign notes (frontend theme overhaul)
+- Full visual redesign per updated direction: dropped the HUD/cyberpunk language (Orbitron,
+  scanline+corner-bracket chrome, all-caps mono labels everywhere) for a calmer premium-lab
+  look — deep charcoal surfaces, cyan (analysis) + violet (atmosphere) accents, Sora/Inter
+  type, mono reserved for real technical data only.
+- New reusable pieces: `components/common/Reveal.tsx` + `lib/useReveal.ts` (scroll-triggered
+  entrance via IntersectionObserver — no animation library), `components/common/RadialGauge.tsx`
+  (SVG confidence ring).
+- Analyzer restructured to Upload -> Verdict -> Why -> Evidence -> History:
+  `DecisionBreakdown.tsx` is new — a templated, non-fabricated narrative built only from
+  fields the API actually returned, plus the Grad-CAM overlay. `EvidencePanel.tsx` (renamed
+  from ForensicsPanel) now renders each ELA/Ghost/DCT value as a real numeric meter with a
+  marker at the same threshold constant the ml-service uses server-side — no new numbers
+  invented on the frontend.
+- Packages added: none. Scroll-reveal and the radial gauge are hand-rolled specifically to
+  avoid a new dependency.
+- Verified: `npx eslint . --max-warnings 0`, `npx tsc -b`, `npx vite build` all pass clean.
+- Deliberately deferred (per your note that you'll keep iterating on UI separately): the
+  drag-to-compare Grad-CAM slider, a redesigned History-as-investigation-archive layout, and
+  full report/PDF generation (report generation doesn't exist as a feature yet at all — it's
+  not in the backend, so it isn't something to visually redesign yet).
+
+## Follow-up round notes
+- Risk-band inconsistency: was a bug in the *original Streamlit prototype*. It was already
+  fixed in Module 2 (`ml-service/app/inference.py::_risk_band` computes bands relative to the
+  threshold, not hardcoded against 0.5). The threshold slider is correct against the current
+  backend — no further change needed there.
+- Upload flow: `UploadZone.tsx` now treats "already have an image" and "empty" as the same
+  drop/click target — replacing is a single action, big overlay button, no separate clear step.
+- Supplementary signals (ELA/Ghost/DCT/Metadata) now auto-run the moment an image is
+  selected or replaced (`Analyzer.tsx` useEffect on `file`) — no button. The main verdict stays
+  behind "Run analysis" since it depends on the adjustable threshold.
+- Added a 4th real signal: EXIF/metadata inspection (`ml-service/app/forensics.py::metadata_analysis`)
+  — checks for camera EXIF presence and AI-generation/editing software tags. Pure presence/absence
+  reporting, no scoring invented.
+- Grad-CAM overlay now uses OpenCV's TURBO colormap instead of a hand-rolled two-tone tint —
+  same real attention values, more legible rendering.
+- "Why this verdict" (`DecisionBreakdown.tsx`) now builds a templated narrative and a
+  "Key indicators" list from real returned fields only (elevated flags, real numbers, EXIF
+  presence). It does not claim specific visual artifacts (skin smoothing, eye retouching, etc.)
+  that nothing in this pipeline actually measures.
+- Limitations section now states portrait-domain training scope and the 95.8% portrait-test
+  accuracy figure, replacing the old "no published accuracy" line.

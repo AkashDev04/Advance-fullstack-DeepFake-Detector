@@ -1,0 +1,32 @@
+.why { padding: 30px 32px; margin-top: 24px; }
+.why__label { font-size: 0.8rem; color: var(--text-tertiary); margin: 0 0 14px; }
+.why__narrative { font-size: var(--step-0); color: var(--text-primary); max-width: 68ch; margin: 0 0 26px; line-height: 1.7; }
+.why__narrative strong { color: inherit; }
+
+.why__split { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+
+.why__bars { display: flex; flex-direction: column; gap: 16px; }
+.why__bar-head { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-tertiary); margin-bottom: 6px; }
+.why__bar-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.06); overflow: hidden; }
+.why__bar-fill { height: 100%; border-radius: 999px; transition: width 0.6s var(--ease-soft); }
+.why__bar-fill--real { background: linear-gradient(90deg, #12684c, var(--verdict-real)); }
+.why__bar-fill--fake { background: linear-gradient(90deg, #7a1530, var(--verdict-fake)); }
+
+.why__gradcam-toggle { margin-top: 4px; }
+.why__gradcam-image { margin-top: 14px; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--line-strong); }
+.why__gradcam-caption { font-size: 0.78rem; color: var(--text-tertiary); margin-top: 10px; line-height: 1.6; }
+
+@media (max-width: 860px) { .why__split { grid-template-columns: 1fr; } }
+
+.why__intro { font-size: 0.8rem; color: var(--text-tertiary); margin: 0 0 6px; }
+.why__title { font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); margin: 0 0 22px; }
+
+.why__indicators { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.why__indicators-title { font-size: 0.78rem; color: var(--text-tertiary); margin: 0 0 12px; }
+.why__indicators-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.why__indicators-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+.why__indicators-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+.why__indicators-dot--elevated { background: var(--verdict-amber); }
+.why__indicators-dot--normal { background: var(--verdict-real); }
+.why__indicators-empty { font-size: 0.85rem; color: var(--text-tertiary); }
+.why__indicators-note { font-size: 0.76rem; color: var(--text-tertiary); margin-top: 14px; }

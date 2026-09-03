@@ -23,10 +23,20 @@ export interface HeuristicBlock {
   [key: string]: unknown;
 }
 
+export interface MetadataResult {
+  has_exif: boolean;
+  camera_make: string | null;
+  camera_model: string | null;
+  software_tag: string | null;
+  likely_ai_or_edited_signature: boolean;
+  disclaimer: string;
+}
+
 export interface ForensicsResult {
   ela: HeuristicBlock & { mean_error: number; max_error: number; std_error: number };
   jpeg_ghost: HeuristicBlock & { ghost_score: number; estimated_quality: number };
   dct: HeuristicBlock & { high_freq_energy: number };
+  metadata: MetadataResult;
 }
 
 export interface ApiErrorShape {

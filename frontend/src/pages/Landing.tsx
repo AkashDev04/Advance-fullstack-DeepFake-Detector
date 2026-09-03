@@ -7,6 +7,7 @@ import { SupplementarySignals } from "../components/landing/SupplementarySignals
 import { Limitations } from "../components/landing/Limitations";
 import { TechStrip } from "../components/landing/TechStrip";
 import { CtaBanner, Footer } from "../components/landing/Footer";
+import { Reveal } from "../components/common/Reveal";
 import "../styles/landing.css";
 
 export function Landing() {
@@ -14,13 +15,13 @@ export function Landing() {
     <div className="landing">
       <Nav />
       <Hero />
-      <Problem />
-      <HowItWorks />
-      <Explainability />
-      <SupplementarySignals />
-      <Limitations />
-      <TechStrip />
-      <CtaBanner />
+      <Reveal><Problem /></Reveal>
+      <Reveal><HowItWorks /></Reveal>
+      <Reveal><Explainability /></Reveal>
+      <Reveal><SupplementarySignals /></Reveal>
+      <Reveal><Limitations /></Reveal>
+      <Reveal><TechStrip /></Reveal>
+      <Reveal><CtaBanner /></Reveal>
       <Footer />
     </div>
   );

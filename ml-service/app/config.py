@@ -2,7 +2,7 @@ import os
 from functools import lru_cache
 
 import torch
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -10,8 +10,10 @@ class Settings(BaseSettings):
     default_threshold: float = 0.5
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
 
-    class Config:
-        env_file = ".env"
+    # pydantic reserves the "model_" prefix for its own namespace by default;
+    # model_path is our own field, not a pydantic internal, so this silences
+    # a spurious UserWarning without renaming a perfectly good field name.
+    model_config = SettingsConfigDict(env_file=".env", protected_namespaces=())
 
 
 @lru_cache

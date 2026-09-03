@@ -8,7 +8,7 @@ interface Props {
 export function HistoryList({ items }: Props) {
   return (
     <div className="history">
-      <p className="history__title">SESSION HISTORY</p>
+      <p className="history__title">Session history</p>
       {items.length === 0 ? (
         <p className="history__empty">Analyses you run will show up here.</p>
       ) : (

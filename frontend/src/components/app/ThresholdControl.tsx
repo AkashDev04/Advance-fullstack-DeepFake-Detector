@@ -10,9 +10,9 @@ export function ThresholdControl({ value, onChange }: Props) {
   return (
     <div className="threshold">
       <div className="threshold__head">
-        <label htmlFor="threshold-slider">DETECTION THRESHOLD</label>
+        <label htmlFor="threshold-slider">Detection threshold</label>
         <span className="threshold__value">
-          {value.toFixed(2)} · {mode}
+          {value.toFixed(2)} · {mode.charAt(0) + mode.slice(1).toLowerCase()}
         </span>
       </div>
       <input

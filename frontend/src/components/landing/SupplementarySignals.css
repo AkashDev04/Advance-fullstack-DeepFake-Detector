@@ -1,41 +1,32 @@
-.signals__grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
+.signals__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 
-.signal-card {
-  padding: 26px 24px;
-}
+.signal-card { padding: 28px 26px; }
 
-.signal-card__name {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: var(--signal-cyan);
-  margin: 0 0 12px;
-}
+.signal-card__name { font-size: 0.78rem; font-weight: 600; color: var(--accent-cyan); margin: 0 0 12px; }
+.signal-card__title { font-family: var(--font-display); font-size: var(--step-1); margin: 0 0 10px; }
+.signal-card__body { color: var(--text-secondary); font-size: var(--step--1); margin: 0 0 18px; }
 
-.signal-card__title {
-  font-family: var(--font-display);
-  font-size: var(--step-1);
-  margin: 0 0 10px;
+.signal-card__scale { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+.signal-card__scale-track {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--verdict-real-dim), var(--verdict-amber-dim), var(--verdict-fake-dim));
+  position: relative;
 }
+.signal-card__scale-mark {
+  position: absolute;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  border: 2px solid var(--bg-950);
+  transform: translate(-50%, -50%);
+}
+.signal-card__scale-label { font-size: 0.66rem; color: var(--text-tertiary); }
 
-.signal-card__body {
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-  margin: 0 0 16px;
-}
+.signal-card__disclaimer { font-size: 0.78rem; color: var(--text-tertiary); border-top: 1px solid var(--line); padding-top: 14px; margin: 0; }
 
-.signal-card__disclaimer {
-  font-size: 0.78rem;
-  color: var(--text-tertiary);
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
-  margin: 0;
-}
-
-@media (max-width: 860px) {
-  .signals__grid { grid-template-columns: 1fr; }
-}
+@media (max-width: 1050px) { .signals__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .signals__grid { grid-template-columns: 1fr; } }

@@ -11,7 +11,7 @@ single confidence number.
 import io
 import logging
 from dataclasses import dataclass
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 import cv2
 import numpy as np
@@ -105,6 +105,56 @@ def jpeg_ghost(image: Image.Image, quality_range=range(50, 96, 5)) -> Tuple[Imag
     ghost_score = float(np.std(errors))
     result = GhostResult(ghost_score, estimated_quality, elevated=ghost_score > 8.0)
     return Image.fromarray(blended), result
+
+
+@dataclass
+class MetadataResult:
+    has_exif: bool
+    camera_make: Optional[str]
+    camera_model: Optional[str]
+    software_tag: Optional[str]
+    likely_ai_or_edited_signature: bool
+    disclaimer: str = (
+        "Metadata is easy to strip or forge and its absence is not proof of anything by "
+        "itself — camera exports, screenshots, and messaging apps routinely remove it from "
+        "genuine photos too. Shown as one more data point, not a verdict."
+    )
+
+
+# Software tags that commonly show up in EXIF for AI-generated or heavily
+# edited images. Real signal, but purely presence/absence of a text field —
+# nothing inferred beyond what's literally in the file.
+_AI_OR_EDIT_SOFTWARE_MARKERS = (
+    "stable diffusion", "midjourney", "dall-e", "dalle", "diffusion",
+    "photoshop", "gimp", "lightroom", "affinity photo", "generative",
+)
+
+
+def metadata_analysis(original_image: Image.Image) -> MetadataResult:
+    """Reads EXIF from the image as originally opened (before any convert()
+    call, which can strip it). Pure presence/absence reporting — no scoring,
+    no thresholds, nothing invented."""
+    exif = original_image.getexif()
+    if not exif:
+        return MetadataResult(has_exif=False, camera_make=None, camera_model=None, software_tag=None, likely_ai_or_edited_signature=False)
+
+    # EXIF tag IDs: 271=Make, 272=Model, 305=Software
+    make = exif.get(271)
+    model = exif.get(272)
+    software = exif.get(305)
+    make = make.strip() if isinstance(make, str) else None
+    model = model.strip() if isinstance(model, str) else None
+    software = software.strip() if isinstance(software, str) else None
+
+    flagged = bool(software) and any(marker in software.lower() for marker in _AI_OR_EDIT_SOFTWARE_MARKERS)
+
+    return MetadataResult(
+        has_exif=True,
+        camera_make=make or None,
+        camera_model=model or None,
+        software_tag=software or None,
+        likely_ai_or_edited_signature=flagged,
+    )
 
 
 def dct_frequency_map(image: Image.Image, block_size: int = 8) -> Tuple[Image.Image, DCTResult]:

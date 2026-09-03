@@ -1,63 +1,27 @@
-.explain {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 56px;
-  align-items: center;
-}
+.explain { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
 
 .explain__visual {
   aspect-ratio: 16 / 11;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--line-strong);
   background:
-    linear-gradient(135deg, rgba(251, 72, 100, 0.16), transparent 55%),
-    linear-gradient(315deg, rgba(43, 230, 166, 0.1), transparent 55%),
-    var(--panel-900);
+    radial-gradient(60% 60% at 25% 20%, rgba(255, 84, 112, 0.14), transparent 60%),
+    radial-gradient(55% 55% at 75% 80%, rgba(52, 231, 168, 0.1), transparent 60%),
+    var(--surface-800);
   position: relative;
   overflow: hidden;
 }
 
-.explain__visual-grid {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(var(--line) 1px, transparent 1px);
-  background-size: 18px 18px;
-  opacity: 0.5;
-}
-
 .explain__visual-label {
   position: absolute;
-  bottom: 14px;
-  left: 14px;
-  font-family: var(--font-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.08em;
+  bottom: 18px;
+  left: 18px;
+  font-size: 0.76rem;
   color: var(--text-tertiary);
 }
 
-.explain__list {
-  list-style: none;
-  margin: 28px 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
+.explain__list { list-style: none; margin: 30px 0 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+.explain__list li { padding-left: 20px; border-left: 2px solid var(--accent-cyan-dim); color: var(--text-secondary); font-size: var(--step--1); }
+.explain__list strong { display: block; color: var(--text-primary); font-weight: 600; margin-bottom: 4px; }
 
-.explain__list li {
-  padding-left: 20px;
-  border-left: 2px solid var(--line-strong);
-  color: var(--text-secondary);
-  font-size: var(--step--1);
-}
-
-.explain__list strong {
-  display: block;
-  color: var(--text-primary);
-  font-weight: 600;
-  margin-bottom: 3px;
-}
-
-@media (max-width: 860px) {
-  .explain { grid-template-columns: 1fr; }
-}
+@media (max-width: 860px) { .explain { grid-template-columns: 1fr; } }

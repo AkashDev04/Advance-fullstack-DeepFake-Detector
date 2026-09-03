@@ -21,3 +21,4 @@ class ForensicsResponse(BaseModel):
     ela: dict
     jpeg_ghost: dict
     dct: dict
+    metadata: dict

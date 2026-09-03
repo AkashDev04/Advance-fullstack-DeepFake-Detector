@@ -1,42 +1,48 @@
 :root {
-  /* Base surfaces */
-  --ink-950: #05070c;
-  --ink-900: #080d16;
-  --panel-900: #0b1220;
-  --panel-800: #101a2a;
-  --line: rgba(122, 168, 255, 0.14);
-  --line-strong: rgba(122, 168, 255, 0.28);
+  /* Surfaces — deep charcoal, not pure-black HUD */
+  --bg-950: #08090d;
+  --bg-900: #0c0e14;
+  --surface-800: #12141c;
+  --surface-700: #181b26;
+  --line: rgba(200, 210, 235, 0.09);
+  --line-strong: rgba(200, 210, 235, 0.18);
 
   /* Text */
-  --text-primary: #eaf2fb;
-  --text-secondary: #93a8c2;
-  --text-tertiary: #55697f;
+  --text-primary: #f2f4f9;
+  --text-secondary: #9aa3b8;
+  --text-tertiary: #616a80;
 
-  /* Verdict-coded accents — meaning, not decoration */
-  --signal-cyan: #22d3ee;
-  --signal-cyan-dim: rgba(34, 211, 238, 0.12);
-  --verdict-real: #2be6a6;
-  --verdict-real-dim: rgba(43, 230, 166, 0.12);
-  --verdict-fake: #fb4864;
-  --verdict-fake-dim: rgba(251, 72, 100, 0.12);
-  --verdict-amber: #f5a623;
+  /* Intelligence accent (cyan) — analysis / active systems, used sparingly */
+  --accent-cyan: #4fd1ff;
+  --accent-cyan-dim: rgba(79, 209, 255, 0.12);
+  /* Atmospheric accent (indigo/violet) — depth, gradients, glow. Not everywhere. */
+  --accent-violet: #8b7dfb;
+  --accent-violet-dim: rgba(139, 125, 251, 0.12);
 
-  /* Type */
-  --font-display: "Orbitron", "Arial Narrow", sans-serif;
+  /* Semantic verdict colors — fixed meaning, never decorative */
+  --verdict-real: #34e7a8;
+  --verdict-real-dim: rgba(52, 231, 168, 0.12);
+  --verdict-fake: #ff5470;
+  --verdict-fake-dim: rgba(255, 84, 112, 0.12);
+  --verdict-amber: #ffb547;
+  --verdict-amber-dim: rgba(255, 181, 71, 0.12);
+
+  /* Type — one confident display face, one readable body face, mono reserved for technical data only */
+  --font-display: "Sora", "Inter", sans-serif;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "JetBrains Mono", "Share Tech Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
-  /* Scale */
-  --step--1: clamp(0.83rem, 0.8rem + 0.15vw, 0.9rem);
-  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
+  --step--1: clamp(0.85rem, 0.82rem + 0.15vw, 0.92rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
   --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.4rem);
-  --step-2: clamp(1.5rem, 1.35rem + 0.75vw, 1.9rem);
-  --step-3: clamp(1.95rem, 1.65rem + 1.5vw, 2.75rem);
-  --step-4: clamp(2.6rem, 2.1rem + 2.5vw, 4rem);
+  --step-2: clamp(1.55rem, 1.4rem + 0.75vw, 2rem);
+  --step-3: clamp(2.1rem, 1.75rem + 1.75vw, 3.1rem);
+  --step-4: clamp(2.9rem, 2.2rem + 3.5vw, 4.6rem);
 
-  /* Layout */
   --content-max: 1180px;
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
 }

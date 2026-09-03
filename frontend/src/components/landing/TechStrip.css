@@ -1,15 +1,9 @@
-.tech-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
+.tech-strip { display: flex; flex-wrap: wrap; gap: 10px; }
 .tech-strip__item {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
+  font-size: 0.8rem;
   color: var(--text-secondary);
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  padding: 7px 14px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, 0.02);
 }

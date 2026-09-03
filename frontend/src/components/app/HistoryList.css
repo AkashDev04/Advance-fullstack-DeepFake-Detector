@@ -1,0 +1,31 @@
+.history {
+  margin-top: 48px;
+}
+
+.history__title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+  margin: 0 0 16px;
+}
+
+.history__row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.history__time { font-family: var(--font-mono); font-size: 0.66rem; color: var(--text-tertiary); }
+.history__name { color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history__verdict { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; }
+.history__verdict--real { color: var(--verdict-real); }
+.history__verdict--fake { color: var(--verdict-fake); }
+.history__verdict--uncertain { color: var(--verdict-amber); }
+.history__confidence { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-tertiary); }
+
+.history__empty { color: var(--text-tertiary); font-size: 0.85rem; }

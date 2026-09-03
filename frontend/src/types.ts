@@ -1,0 +1,34 @@
+export type Verdict = "REAL" | "FAKE" | "UNCERTAIN";
+export type Risk = "NONE" | "LOW" | "MODERATE" | "HIGH" | "CRITICAL" | "INCONCLUSIVE";
+
+export interface AnalysisResult {
+  _id: string;
+  filename: string;
+  verdict: Verdict;
+  realScore: number;
+  fakeScore: number;
+  confidence: number;
+  risk: Risk;
+  threshold: number;
+  modelVersion: string;
+  inferenceMs: number;
+  gradcamOverlayPngB64?: string;
+  createdAt: string;
+}
+
+export interface HeuristicBlock {
+  elevated: boolean;
+  disclaimer: string;
+  overlay_png_b64: string;
+  [key: string]: unknown;
+}
+
+export interface ForensicsResult {
+  ela: HeuristicBlock & { mean_error: number; max_error: number; std_error: number };
+  jpeg_ghost: HeuristicBlock & { ghost_score: number; estimated_quality: number };
+  dct: HeuristicBlock & { high_freq_energy: number };
+}
+
+export interface ApiErrorShape {
+  error: string;
+}

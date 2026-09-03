@@ -1,0 +1,57 @@
+.forensics {
+  margin-top: 32px;
+}
+
+.forensics__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.forensics__title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.08em;
+  margin: 0;
+}
+
+.forensics__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.forensic-card { padding: 16px; }
+
+.forensic-card img {
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+
+.forensic-card__name {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--signal-cyan);
+  margin: 0 0 6px;
+}
+
+.forensic-card__status {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  margin: 0 0 8px;
+}
+.forensic-card__status--elevated { color: var(--verdict-amber); }
+.forensic-card__status--normal { color: var(--verdict-real); }
+
+.forensic-card__disclaimer {
+  font-size: 0.72rem;
+  color: var(--text-tertiary);
+  margin: 0;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .forensics__grid { grid-template-columns: 1fr; }
+}

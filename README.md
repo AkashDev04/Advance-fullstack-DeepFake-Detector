@@ -65,3 +65,27 @@ Docker Compose arrives in Module 6, once all three services have real functional
   single-user tool); logging in scopes your history to your account.
 - Rate-limited at 20 uploads/minute since each one triggers real inference on the ML service.
 - Verified: `npx tsc --noEmit` and `npx eslint` both pass clean, `npm run build` produces `dist/`.
+
+## Module 4 notes (landing page)
+- Design evolves the loved forensic-HUD identity (dark surfaces, cyan/red/green verdict
+  accents, Orbitron + mono type) into a proper token system in `src/styles/tokens.css`,
+  instead of one large inline CSS blob.
+- No new npm packages — still just react, react-dom, react-router-dom from Module 1.
+- Routes: `/` (landing) and `/app` (placeholder — real analyzer UI is Module 5).
+- Copy is honest on purpose: a dedicated "Limitations" section states plainly that no
+  accuracy numbers are published yet, and every forensic-signal card carries its
+  heuristic-not-validated disclaimer inline.
+- Verified: `npx eslint . --max-warnings 0`, `npx tsc -b`, and `npx vite build` all pass clean.
+
+## Module 5 notes (analyzer app)
+- `/app` is now the real analyzer: drag-and-drop upload, threshold slider, live verdict panel
+  (score bars, risk pill, Grad-CAM toggle, model/inference metadata), on-demand supplementary
+  forensic signals (ELA/Ghost/DCT — only fetched when you click "Run", not automatically),
+  and session history pulled from `GET /api/analyses`.
+- No new npm packages — still only react, react-dom, react-router-dom.
+- All requests go through the Node gateway (`/api/analyses`, `/api/forensics`), never straight
+  to the ml-service, so auth/persistence/rate-limiting from Module 3 all apply.
+- Verified: `npx eslint . --max-warnings 0`, `npx tsc -b`, and `npx vite build` all pass clean.
+- Not yet smoke-tested end-to-end against a live Mongo + your real checkpoint in this sandbox —
+  that needs a running Mongo instance and your .pt file, neither of which exist here. Worth
+  doing on your machine before Module 6 (Docker) locks the wiring in.

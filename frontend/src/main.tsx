@@ -1,17 +1,17 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-
-function App() {
-  return (
-    <div style={{ fontFamily: "system-ui", padding: "3rem", color: "#eee", background: "#05070c", minHeight: "100vh" }}>
-      <h1>DeepFake Forensics</h1>
-      <p>Frontend scaffold is live. Landing page and app UI arrive in Modules 4-5.</p>
-    </div>
-  );
-}
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Landing } from "./pages/Landing";
+import { Analyzer } from "./pages/Analyzer";
+import "./styles/global.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/app" element={<Analyzer />} />
+      </Routes>
+    </BrowserRouter>
   </React.StrictMode>
 );

@@ -1,0 +1,41 @@
+.signals__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.signal-card {
+  padding: 26px 24px;
+}
+
+.signal-card__name {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--signal-cyan);
+  margin: 0 0 12px;
+}
+
+.signal-card__title {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  margin: 0 0 10px;
+}
+
+.signal-card__body {
+  color: var(--text-secondary);
+  font-size: var(--step--1);
+  margin: 0 0 16px;
+}
+
+.signal-card__disclaimer {
+  font-size: 0.78rem;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .signals__grid { grid-template-columns: 1fr; }
+}

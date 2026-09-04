@@ -157,6 +157,47 @@ def metadata_analysis(original_image: Image.Image) -> MetadataResult:
     )
 
 
+@dataclass
+class ArtifactBreakdownResult:
+    skin_smoothness: float
+    color_channel_variance: float
+    edge_sharpness: float
+    disclaimer: str = (
+        "Raw pixel statistics — not something the neural network itself computes or exposes, "
+        "and not validated as fakeness indicators. Shown as supplementary numeric context only; "
+        "a low or high value here does not by itself indicate manipulation."
+    )
+
+
+def artifact_breakdown(image: Image.Image) -> ArtifactBreakdownResult:
+    """Three plain pixel-level statistics, computed directly on the image —
+    not extracted from the model's internals, since the classifier itself
+    doesn't expose separable "skin texture" / "color channel" / "boundary"
+    scores. Deliberately excludes anything like lighting/shadow consistency:
+    there's no simple, honest way to estimate that without real 3D lighting
+    analysis, and inventing a number for it would be the same fabrication
+    problem this whole file exists to avoid.
+    """
+    arr = np.array(image.convert("RGB"), dtype=np.float32)
+    h, w = arr.shape[:2]
+    gray = arr.mean(axis=2)
+
+    # Center-crop variance as a proxy for "smoothness" (lower = smoother/more
+    # airbrushed-looking) — meaningful mainly on portrait photos where the
+    # center usually contains skin.
+    cy0, cy1 = h // 4, 3 * h // 4
+    cx0, cx1 = w // 4, 3 * w // 4
+    skin_smoothness = float(np.std(gray[cy0:cy1, cx0:cx1]))
+
+    channel_stds = [float(np.std(arr[:, :, c])) for c in range(3)]
+    color_channel_variance = float(np.std(channel_stds))
+
+    gy, gx = np.gradient(gray)
+    edge_sharpness = float(np.sqrt(gy ** 2 + gx ** 2).mean())
+
+    return ArtifactBreakdownResult(skin_smoothness, color_channel_variance, edge_sharpness)
+
+
 def dct_frequency_map(image: Image.Image, block_size: int = 8) -> Tuple[Image.Image, DCTResult]:
     gray = np.array(image.convert("L"), dtype=np.float32) / 255.0
     h, w = gray.shape

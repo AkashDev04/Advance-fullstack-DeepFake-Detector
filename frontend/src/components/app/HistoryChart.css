@@ -1,0 +1,9 @@
+.history-chart { margin-bottom: 28px; }
+.history-chart__title { font-size: 0.8rem; color: var(--text-tertiary); margin: 0 0 14px; }
+.history-chart__bars { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+.history-chart__bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
+.history-chart__bar { width: 100%; max-width: 28px; border-radius: 4px 4px 0 0; transition: height 0.5s var(--ease-soft); }
+.history-chart__bar--real { background: linear-gradient(180deg, var(--verdict-real), transparent); }
+.history-chart__bar--fake { background: linear-gradient(180deg, var(--verdict-fake), transparent); }
+.history-chart__bar--uncertain { background: linear-gradient(180deg, var(--verdict-amber), transparent); }
+.history-chart__label { font-size: 0.62rem; color: var(--text-tertiary); }

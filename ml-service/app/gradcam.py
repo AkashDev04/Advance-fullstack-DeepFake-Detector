@@ -24,41 +24,81 @@ logger = logging.getLogger(__name__)
 def compute_gradcam(
     model: DeepfakeModel, image: Image.Image, verdict: str
 ) -> Tuple[Optional[Image.Image], Optional[np.ndarray]]:
+    """Multi-layer Grad-CAM: hooks several feature blocks at different
+    depths (not just the last one) in a single forward+backward pass, and
+    combines their attention maps into one. Earlier/mid blocks have higher
+    spatial resolution and pick up localized detail across more of the
+    frame (hair, background, shoulders); the last block carries the most
+    class-relevant semantic signal. Weighting favors depth while still
+    letting shallower blocks contribute, which is what gives the combined
+    map broader coverage than a single-layer CAM — closer to the reference
+    heatmap style requested, without inventing anything: every value here
+    still traces back to the model's own real gradients."""
     try:
         tensor = model.preprocess(image)
-        gradients, activations = [], []
+        features = model.model.features
+        # EfficientNet-B3's `features` is 9 blocks (stem + 7 MBConv stages +
+        # head conv), indices 0-8. Skip the earliest 1-2 (raw edge/color
+        # noise, not yet semantically meaningful) and combine four blocks
+        # spread across the remaining depth.
+        num_blocks = len(features)
+        layer_indices = sorted(set(min(i, num_blocks - 1) for i in (num_blocks // 3, num_blocks // 2, num_blocks - 2, num_blocks - 1)))
+        weights_by_depth = {idx: 0.4 + 0.6 * (rank / max(1, len(layer_indices) - 1)) for rank, idx in enumerate(layer_indices)}
 
-        def save_grad(grad):
-            gradients.append(grad)
+        gradients: dict = {}
+        activations: dict = {}
+        handles = []
 
-        def forward_hook(_module, _inp, output):
-            activations.append(output)
-            output.register_hook(save_grad)
+        def make_hooks(idx):
+            def forward_hook(_module, _inp, output):
+                activations[idx] = output
 
-        handle = model.model.features[-1].register_forward_hook(forward_hook)
+                def save_grad(grad, idx=idx):
+                    gradients[idx] = grad
+
+                output.register_hook(save_grad)
+
+            return forward_hook
+
+        for idx in layer_indices:
+            handles.append(features[idx].register_forward_hook(make_hooks(idx)))
+
         logits = model.model(tensor)
         model.model.zero_grad()
         target = torch.sigmoid(logits[0, 0]) if logits.shape[1] == 1 else F.softmax(logits, dim=1)[0, 1]
         target.backward()
-        handle.remove()
-
-        if not gradients or not activations:
-            return None, None
-
-        grads = gradients[0].detach().cpu().numpy()[0]
-        acts = activations[0].detach().cpu().numpy()[0]
-        weights = grads.mean(axis=(1, 2))
-        cam = np.zeros(acts.shape[1:], dtype=np.float32)
-        for i, w in enumerate(weights):
-            cam += w * acts[i]
-        cam = np.maximum(cam, 0)
-        if cam.max() > 0:
-            cam /= cam.max()
+        for h in handles:
+            h.remove()
 
         w0, h0 = image.size
-        cam_resized = cv2.resize(cam, (w0, h0))
-        overlay = _colorize_overlay(image, cam_resized)
-        return overlay, cam_resized
+        combined = np.zeros((h0, w0), dtype=np.float32)
+        total_weight = 0.0
+
+        for idx in layer_indices:
+            if idx not in gradients or idx not in activations:
+                continue
+            grads = gradients[idx].detach().cpu().numpy()[0]
+            acts = activations[idx].detach().cpu().numpy()[0]
+            layer_weights = grads.mean(axis=(1, 2))
+            cam = np.zeros(acts.shape[1:], dtype=np.float32)
+            for i, wgt in enumerate(layer_weights):
+                cam += wgt * acts[i]
+            cam = np.maximum(cam, 0)
+            if cam.max() > 0:
+                cam /= cam.max()
+            cam_resized = cv2.resize(cam, (w0, h0))
+            w = weights_by_depth[idx]
+            combined += cam_resized * w
+            total_weight += w
+
+        if total_weight == 0:
+            return None, None
+        combined /= total_weight
+        if combined.max() > 0:
+            combined /= combined.max()
+
+        overlay = _colorize_overlay(image, combined)
+        return overlay, combined
     except Exception:
         logger.exception("Grad-CAM computation failed")
         return None, None

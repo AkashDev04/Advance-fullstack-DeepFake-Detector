@@ -32,11 +32,19 @@ export interface MetadataResult {
   disclaimer: string;
 }
 
+export interface ArtifactBreakdown {
+  skin_smoothness: number;
+  color_channel_variance: number;
+  edge_sharpness: number;
+  disclaimer: string;
+}
+
 export interface ForensicsResult {
   ela: HeuristicBlock & { mean_error: number; max_error: number; std_error: number };
   jpeg_ghost: HeuristicBlock & { ghost_score: number; estimated_quality: number };
   dct: HeuristicBlock & { high_freq_energy: number };
   metadata: MetadataResult;
+  artifacts: ArtifactBreakdown;
 }
 
 export interface ApiErrorShape {

@@ -5,6 +5,7 @@ import { ThresholdControl } from "../components/app/ThresholdControl";
 import { VerdictPanel } from "../components/app/VerdictPanel";
 import { DecisionBreakdown } from "../components/app/DecisionBreakdown";
 import { EvidencePanel } from "../components/app/EvidencePanel";
+import { TechnicalDetails } from "../components/app/TechnicalDetails";
 import { HistoryList } from "../components/app/HistoryList";
 import { analyzeImage, runForensics, fetchHistory, ApiRequestError } from "../lib/api";
 import type { AnalysisResult, ForensicsResult } from "../types";
@@ -35,40 +36,38 @@ export function Analyzer() {
     fetchHistory(10).then(setHistory).catch(() => {});
   }, []);
 
-  // Supplementary signals don't depend on the threshold slider, so they run
-  // automatically the moment an image is selected or replaced — no button.
-  useEffect(() => {
-    if (!file) {
-      setForensics(null);
-      return;
-    }
-    let cancelled = false;
-    setForensicsLoading(true);
-    setForensicsError(null);
-    runForensics(file)
-      .then((r) => { if (!cancelled) setForensics(r); })
-      .catch((err) => {
-        if (!cancelled) setForensicsError(err instanceof ApiRequestError ? err.message : "Could not run forensic signals");
-      })
-      .finally(() => { if (!cancelled) setForensicsLoading(false); });
-    return () => { cancelled = true; };
-  }, [file]);
-
+  // Both the main verdict and the supplementary signals (ELA/Ghost/DCT/
+  // Metadata/Artifacts) run together, automatically, from one click of
+  // "Run analysis" — no separate button for the signals, but nothing fires
+  // just from picking a file either.
   async function handleAnalyze() {
     if (!file) return;
     setLoading(true);
     setError(null);
-    try {
-      const analysis = await analyzeImage(file, threshold);
-      setResult(analysis);
-      setHistory((prev) => [analysis, ...prev].slice(0, 10));
-    } catch (err) {
-      setError(
-        err instanceof ApiRequestError ? err.message : "Could not reach the backend. Is it running on the configured port?"
-      );
-    } finally {
-      setLoading(false);
+    setForensicsLoading(true);
+    setForensicsError(null);
+
+    const analysisPromise = analyzeImage(file, threshold);
+    const forensicsPromise = runForensics(file);
+
+    const [analysisOutcome, forensicsOutcome] = await Promise.allSettled([analysisPromise, forensicsPromise]);
+
+    if (analysisOutcome.status === "fulfilled") {
+      setResult(analysisOutcome.value);
+      setHistory((prev) => [analysisOutcome.value, ...prev].slice(0, 10));
+    } else {
+      const err = analysisOutcome.reason;
+      setError(err instanceof ApiRequestError ? err.message : "Could not reach the backend. Is it running on the configured port?");
     }
+    setLoading(false);
+
+    if (forensicsOutcome.status === "fulfilled") {
+      setForensics(forensicsOutcome.value);
+    } else {
+      const err = forensicsOutcome.reason;
+      setForensicsError(err instanceof ApiRequestError ? err.message : "Could not run forensic signals");
+    }
+    setForensicsLoading(false);
   }
 
   return (
@@ -78,8 +77,8 @@ export function Analyzer() {
         <div className="analyzer__intro">
           <h1 className="analyzer__title">Analyzer</h1>
           <p className="analyzer__lede">
-            Upload an image for a verdict, a plain-language explanation of why the model
-            reached it, and the supplementary forensic signals it ran automatically.
+            Upload an image, then run the analysis — the verdict, the explanation, and every
+            supplementary signal come back together in one pass.
           </p>
         </div>
 
@@ -88,7 +87,7 @@ export function Analyzer() {
             <UploadZone
               file={file}
               previewUrl={previewUrl}
-              onSelect={(f) => { setFile(f); setResult(null); setError(null); }}
+              onSelect={(f) => { setFile(f); setResult(null); setForensics(null); setError(null); }}
               onError={setError}
             />
             <ThresholdControl value={threshold} onChange={setThreshold} />
@@ -103,6 +102,7 @@ export function Analyzer() {
 
         <DecisionBreakdown result={result} forensics={forensics} />
         <EvidencePanel forensics={forensics} loading={forensicsLoading} error={forensicsError} />
+        <TechnicalDetails result={result} forensics={forensics} />
         <HistoryList items={history} />
       </div>
     </div>

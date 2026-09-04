@@ -99,6 +99,18 @@ export function EvidencePanel({ forensics, loading, error }: Props) {
             </div>
             <p className="evidence-card__disclaimer">{forensics.metadata.disclaimer}</p>
           </div>
+
+          <div className="panel evidence-card">
+            <div className="evidence-card__head">
+              <p className="evidence-card__name">Artifact breakdown</p>
+            </div>
+            <div className="evidence-card__meta-list">
+              <div><span>Skin/texture variance</span><span>{forensics.artifacts.skin_smoothness.toFixed(1)}</span></div>
+              <div><span>Color channel variance</span><span>{forensics.artifacts.color_channel_variance.toFixed(2)}</span></div>
+              <div><span>Edge sharpness</span><span>{forensics.artifacts.edge_sharpness.toFixed(1)}</span></div>
+            </div>
+            <p className="evidence-card__disclaimer">{forensics.artifacts.disclaimer}</p>
+          </div>
         </div>
       )}
     </div>

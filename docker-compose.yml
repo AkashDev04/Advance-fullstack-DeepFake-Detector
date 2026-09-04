@@ -1,0 +1,51 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  ml-service:
+    build: ./ml-service
+    restart: unless-stopped
+    environment:
+      MODEL_PATH: /app/models/${MODEL_FILENAME:-balanced_retrained_fast_model.pt}
+    volumes:
+      # Your trained checkpoints live on the host, not in the image — drop
+      # any .pt file from your models list into ./ml-service/models and it's
+      # visible in the container without a rebuild.
+      - ./ml-service/models:/app/models:ro
+    ports:
+      - "8000:8000"
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/deepfake_forensics
+      ML_SERVICE_URL: http://ml-service:8000
+      CORS_ORIGIN: http://localhost:8080
+    depends_on:
+      mongo:
+        condition: service_healthy
+      ml-service:
+        condition: service_started
+    ports:
+      - "4000:4000"
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  mongo-data:

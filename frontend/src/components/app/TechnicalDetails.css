@@ -1,0 +1,20 @@
+.tech-details { margin-top: 24px; padding: 8px 32px; }
+.tech-details summary {
+  padding: 20px 0;
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  list-style: none;
+}
+.tech-details summary::-webkit-details-marker { display: none; }
+.tech-details summary::before { content: "▸ "; color: var(--accent-cyan); }
+.tech-details[open] summary::before { content: "▾ "; }
+
+.tech-details__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  padding: 4px 0 24px;
+}
+.tech-details__item { font-size: 0.76rem; color: var(--text-tertiary); }
+.tech-details__item strong { display: block; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; margin-top: 3px; }

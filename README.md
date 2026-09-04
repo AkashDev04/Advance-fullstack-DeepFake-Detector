@@ -133,3 +133,36 @@ Docker Compose arrives in Module 6, once all three services have real functional
   that nothing in this pipeline actually measures.
 - Limitations section now states portrait-domain training scope and the 95.8% portrait-test
   accuracy figure, replacing the old "no published accuracy" line.
+
+## Round 3 notes
+- Multi-layer Grad-CAM (ml-service/app/gradcam.py) already combines 4 depth-weighted
+  EfficientNet feature blocks, not just the last one — verified via code review + syntax,
+  matches the requested "impact at each layer" heatmap style.
+- Added artifact_breakdown() (skin/texture variance, color channel variance, edge sharpness)
+  as honest raw pixel statistics — explicitly NOT lighting/shadow analysis, which has no
+  simple reliable technique and would have meant fabricating a number.
+- Forensics (ELA/Ghost/DCT/Metadata/Artifacts) now fire together with the main verdict from
+  one click of "Run analysis" (Promise.allSettled in Analyzer.tsx) — not on file select.
+- New: TechnicalDetails.tsx (native <details>, no JS state needed), HistoryChart.tsx (CSS
+  bars, no charting library).
+- Verified: eslint --max-warnings 0, tsc -b, vite build all clean. Backend: actually imported
+  and ran every forensics function against a test image and validated the response schema —
+  not just py_compile, after last round's lesson.
+
+## Module 6 (Docker + Compose)
+- `docker compose up --build` starts all four services: `mongo`, `ml-service`, `backend`,
+  `frontend` (nginx serving the built React app, proxying `/api/*` to `backend`).
+- Frontend: http://localhost:8080 · Backend: http://localhost:4000/api/health ·
+  ML service: http://localhost:8000/health
+- Your checkpoint is bind-mounted, not baked into the image: put whichever `.pt` file you want
+  active in `ml-service/models/`, and set `MODEL_FILENAME=<that file>` in your root `.env`
+  (copy from `.env.example` first) — defaults to `balanced_retrained_fast_model.pt`.
+- ml-service installs CPU-only PyTorch wheels (`--extra-index-url .../whl/cpu`) — there's no
+  GPU/CUDA runtime wired into this compose setup, and the CPU wheels are far smaller.
+- `docker-build` CI job builds all three images on every push (validates the Dockerfiles
+  actually build, not just that they parse).
+- **Honesty note**: this sandbox has no Docker daemon, so I validated the compose YAML's
+  syntax and structure, and reviewed each Dockerfile carefully, but couldn't actually run
+  `docker compose up` here. Please do a real run-through before considering this module done —
+  multi-service networking is exactly the kind of thing that looks right on paper and still
+  has a typo in a service name.

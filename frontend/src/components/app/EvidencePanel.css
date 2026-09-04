@@ -21,6 +21,7 @@
 
 .evidence-card__disclaimer { font-size: 0.74rem; color: var(--text-tertiary); border-top: 1px solid var(--line); padding-top: 12px; margin: 4px 0 0; line-height: 1.5; }
 
+@media (max-width: 1050px) { .evidence__grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 860px) { .evidence__grid { grid-template-columns: 1fr; } }
 
 .evidence-card__meta-list { font-size: 0.78rem; color: var(--text-secondary); margin: 0 0 12px; line-height: 1.7; }

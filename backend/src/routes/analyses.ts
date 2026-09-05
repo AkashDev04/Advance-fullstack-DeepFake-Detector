@@ -31,7 +31,7 @@ const upload = multer({
   },
 });
 
-const queryScehma = z.object({
+const querySchema = z.object({
   threshold: z.coerce.number().min(0.05).max(0.95).default(0.5),
 });
 
@@ -40,7 +40,7 @@ const queryScehma = z.object({
 analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, next) => {
   try {
     if (!req.file) throw new ApiError(400, "No file uploaded (field name must be 'file')");
-    const { threshold } = queryScehma.parse(req.query);
+    const { threshold } = querySchema.parse(req.query);
 
     const forwardForm = new FormData();
     forwardForm.append(

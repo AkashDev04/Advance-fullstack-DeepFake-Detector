@@ -9,9 +9,10 @@ interface Props {
 }
 
 export function RadialGauge({ value, size = 148, strokeWidth = 10, color, label }: Props) {
+  const clamped = Math.min(Math.max(value, 0), 1);
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - Math.min(Math.max(value, 0), 1));
+  const offset = circumference * (1 - clamped);
 
   return (
     <div className="radial-gauge" style={{ width: size, height: size }}>
@@ -38,7 +39,7 @@ export function RadialGauge({ value, size = 148, strokeWidth = 10, color, label 
       </svg>
       <div className="radial-gauge__center">
         <span className="radial-gauge__value" style={{ color }}>
-          {Math.round(value * 100)}%
+          {Math.round(clamped * 100)}%
         </span>
         <span className="radial-gauge__label">{label}</span>
       </div>

@@ -19,6 +19,7 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm run lint
+      - run: npm run test
       - run: npm run build
 
   backend:
@@ -33,6 +34,7 @@ jobs:
           node-version: 20
       - run: npm install
       - run: npm run lint
+      - run: npm run test
       - run: npm run build
 
   ml-service:
@@ -45,8 +47,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install -r requirements.txt
-      - run: python -c "import app.main"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -v
 
   docker-build:
     runs-on: ubuntu-latest

@@ -1,12 +1,13 @@
 import io
 import logging
 
-from fastapi import APIRouter, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from PIL import Image
 
 from ..dependencies import get_model
 from ..gradcam import compute_gradcam
 from ..inference import predict as run_prediction
+from ..model import DeepfakeModel
 from ..schemas import PredictionResponse
 from ..utils.imaging import image_to_base64_png
 
@@ -22,6 +23,7 @@ async def predict_image(
     file: UploadFile = File(...),
     threshold: float = Query(0.5, ge=0.05, le=0.95),
     include_gradcam: bool = Query(True),
+    model: DeepfakeModel = Depends(get_model),
 ):
     if file.content_type not in ALLOWED_TYPES:
         raise HTTPException(415, f"Unsupported content type: {file.content_type}")
@@ -35,7 +37,6 @@ async def predict_image(
     except Exception as exc:
         raise HTTPException(400, "Could not decode image file") from exc
 
-    model = get_model()
     result = run_prediction(model, image, threshold=threshold)
 
     gradcam_b64 = None

@@ -166,3 +166,24 @@ Docker Compose arrives in Module 6, once all three services have real functional
   `docker compose up` here. Please do a real run-through before considering this module done —
   multi-service networking is exactly the kind of thing that looks right on paper and still
   has a typo in a service name.
+
+## Module 7 (testing + CI)
+- Backend: 13 vitest tests (auth validation/409/401 paths, analyses upload/proxy/persist/502,
+  error handler including a leak-prevention test) — actually run, all passing. Test files
+  excluded from the compiled `dist/`.
+- Frontend: 9 vitest + Testing Library tests (confidenceBand, RadialGauge, UploadZone
+  validation) — actually run, all passing. New devDependencies: `vitest`, `jsdom`,
+  `@testing-library/react`, `@testing-library/jest-dom`.
+- Found and fixed along the way: `RadialGauge` didn't clamp its *displayed* percentage
+  (only the ring), and the test setup had no cleanup between renders, which was silently
+  making 3 tests check a stale leftover element. Both fixed.
+- Also removed `framer-motion` from `frontend/package.json` — it was present but unused,
+  contradicting an earlier "no packages added" statement.
+- ml-service: pytest suite (`test_forensics.py`, `test_inference.py`, `test_api.py`) —
+  syntax and structure verified in this environment, but NOT executed here: installing
+  torch pulled a full CUDA build (2GB+) and exhausted sandbox disk. Refactored
+  `routers/predict.py` to take the model via `Depends(get_model)` specifically so
+  `test_api.py` can inject a stub model via `dependency_overrides` instead of needing a
+  real checkpoint. Run `pytest -v` for real in your environment or let CI do it.
+- CI now runs `npm run test` (frontend, backend) and `pytest -v` (ml-service) before the
+  build/docker-build steps.

@@ -187,3 +187,23 @@ Docker Compose arrives in Module 6, once all three services have real functional
   real checkpoint. Run `pytest -v` for real in your environment or let CI do it.
 - CI now runs `npm run test` (frontend, backend) and `pytest -v` (ml-service) before the
   build/docker-build steps.
+
+## Module 8 (evaluation, deployment, resume)
+- `ml-service/eval/` — a real evaluation pipeline: `evaluate.py` (CLI, needs your checkpoint
+  + a labeled `real/`/`fake/` test-set folder), `metrics.py` (pure — confusion matrix,
+  precision/recall/F1, ROC/PR-AUC, FPR/FNR, latency percentiles), `plots.py` (confusion
+  matrix + ROC curve PNGs). New eval-only deps in `eval/requirements.txt`
+  (scikit-learn, matplotlib) — NOT installed in the runtime ml-service image.
+- `tests/test_metrics.py` — 5 real tests against the pure metric math, actually run here
+  (no torch needed). Also actually rendered both plot types to confirm they work, not
+  just that they compile.
+- `evaluate.py` itself needs torch + your real checkpoint + a real test set, none of which
+  exist in this sandbox — written and syntax-checked, not executed. Run it yourself once
+  you have a held-out portrait test set; that's what turns "95.8%" from a stated claim into
+  a reproducible, defensible number.
+- `DEPLOYMENT.md` — realistic low-cost deployment path (Atlas + a small VPS or split
+  free-tier hosts), explicitly scoped to skip auto-scaling/K8s/multi-region as unjustified
+  at this project's actual scale.
+- `RESUME_BULLETS.md` — career-value mapping + resume bullets, all traceable to things
+  actually built in this repo. Flags the 95.8% figure specifically: safe to use once you
+  can answer what it's measured against, with a fallback phrasing that doesn't need it.

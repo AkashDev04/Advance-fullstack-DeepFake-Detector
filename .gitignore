@@ -10,3 +10,5 @@ ml-service/models/*.pth
 *.log
 .DS_Store
 
+RESUME_BULLETS.md
+DEPLOYMENT.md

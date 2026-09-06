@@ -48,6 +48,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements-dev.txt
+      - run: pip install -r eval/requirements.txt
       - run: pytest -v
 
   docker-build:

@@ -1,0 +1,27 @@
+{
+  "n_samples": 307,
+  "accuracy": 0.9543973941368078,
+  "precision": 0.9791666666666666,
+  "recall": 0.9276315789473685,
+  "f1": 0.9527027027027027,
+  "roc_auc": 0.9901103565365026,
+  "pr_auc": 0.9864140868717081,
+  "false_positive_rate": 0.01935483870967742,
+  "false_negative_rate": 0.07236842105263158,
+  "confusion_matrix": [
+    [
+      152,
+      3
+    ],
+    [
+      11,
+      141
+    ]
+  ],
+  "latency_mean_ms": 93.12877198697066,
+  "latency_median_ms": 91.46609999999988,
+  "latency_p95_ms": 106.46777000000114,
+  "model_path": "models\\balanced_retrained_fast_model.pt",
+  "threshold": 0.5,
+  "data_dir": "evaluation-data"
+}

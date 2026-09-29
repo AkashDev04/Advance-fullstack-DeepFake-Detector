@@ -7,6 +7,7 @@ __pycache__/
 venv/
 ml-service/models/*.pt
 ml-service/models/*.pth
+ml-service/evaluation-data
 *.log
 .DS_Store
 

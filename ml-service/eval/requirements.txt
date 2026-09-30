@@ -1,4 +1,4 @@
 # Eval-only dependencies — NOT installed in the runtime ml-service image.
 # Keeps scikit-learn/matplotlib out of the production container entirely.
 scikit-learn==1.5.1
-matplotlib==3.8.4
+matplotlib==3.9.1

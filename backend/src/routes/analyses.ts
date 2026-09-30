@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { isValidObjectId } from "mongoose";
 import { Router } from "express";
 import multer, { type FileFilterCallback } from "multer";
 import type { Request } from "express";
@@ -61,8 +63,7 @@ analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, 
 
     const prediction = (await mlResponse.json()) as MlPredictionResponse;
 
-    const analysis = await Analysis.create({
-      user: req.userId ?? undefined,
+    const fields = {
       filename: req.file.originalname,
       verdict: prediction.verdict,
       realScore: prediction.real_score,
@@ -73,8 +74,18 @@ analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, 
       modelVersion: prediction.model_version,
       inferenceMs: prediction.inference_ms,
       gradcamOverlayPngB64: prediction.gradcam_overlay_png_b64,
-    });
+    };
 
+    // Anonymous analyses work fully but are NOT persisted: with history
+    // scoped to a user, a saved row with no owner could never be read back
+    // by anyone — it would just be unbounded storage (each row carries a
+    // base64 Grad-CAM image). `saved: false` tells the client so it can
+    // say "log in to keep your history" instead of pretending it was kept.
+    if (!req.userId) {
+      return res.status(200).json({ _id: randomUUID(), ...fields, createdAt: new Date().toISOString(), saved: false });
+    }
+
+    const analysis = await Analysis.create({ user: req.userId, ...fields });
     res.status(201).json(analysis);
   } catch (err) {
     next(err);
@@ -82,21 +93,31 @@ analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, 
 });
 
 // GET /api/analyses — paginated history, scoped to the caller if authenticated.
+// History is a private feature: anonymous requests (no valid Bearer token)
+// get an empty list rather than everyone's combined analyses. Anonymous
+// analysis itself still works fully — only the persisted history view
+// requires being logged in. Without this, `filter = {}` would return every
+// user's (and every anonymous session's) analyses to anyone who asks.
 analysesRouter.get("/", async (req: AuthedRequest, res, next) => {
   try {
+    if (!req.userId) {
+      return res.json({ items: [], count: 0 });
+    }
     const limit = Math.min(Number(req.query.limit ?? 20), 100);
-    const filter = req.userId ? { user: req.userId } : {};
-    const items = await Analysis.find(filter).sort({ createdAt: -1 }).limit(limit);
+    const items = await Analysis.find({ user: req.userId }).sort({ createdAt: -1 }).limit(limit);
     res.json({ items, count: items.length });
   } catch (err) {
     next(err);
   }
 });
 
-analysesRouter.get("/:id", async (req, res, next) => {
+analysesRouter.get("/:id", async (req: AuthedRequest, res, next) => {
   try {
+    if (!isValidObjectId(req.params.id)) throw new ApiError(404, "Analysis not found");
     const item = await Analysis.findById(req.params.id);
-    if (!item) throw new ApiError(404, "Analysis not found");
+    // Someone else's analysis gets the same 404 as a missing one, so ids
+    // can't be probed to learn which ones exist.
+    if (!item || !req.userId || String(item.user) !== req.userId) throw new ApiError(404, "Analysis not found");
     res.json(item);
   } catch (err) {
     next(err);

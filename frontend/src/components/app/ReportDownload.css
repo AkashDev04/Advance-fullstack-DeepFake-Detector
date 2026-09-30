@@ -1,0 +1,2 @@
+.report-download { margin: 24px 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.report-download__hint { font-size: 0.8rem; color: var(--text-tertiary); }

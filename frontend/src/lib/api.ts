@@ -1,4 +1,5 @@
 import type { AnalysisResult, ForensicsResult, ApiErrorShape } from "../types";
+import { authHeaders } from "./authToken";
 
 export class ApiRequestError extends Error {
   constructor(public status: number, message: string) {
@@ -20,7 +21,7 @@ async function parseErrorOrThrow(res: Response): Promise<never> {
 export async function analyzeImage(file: File, threshold: number): Promise<AnalysisResult> {
   const form = new FormData();
   form.append("file", file);
-  const res = await fetch(`/api/analyses?threshold=${threshold}`, { method: "POST", body: form });
+  const res = await fetch(`/api/analyses?threshold=${threshold}`, { method: "POST", body: form, headers: authHeaders() });
   if (!res.ok) return parseErrorOrThrow(res);
   return (await res.json()) as AnalysisResult;
 }
@@ -28,13 +29,13 @@ export async function analyzeImage(file: File, threshold: number): Promise<Analy
 export async function runForensics(file: File): Promise<ForensicsResult> {
   const form = new FormData();
   form.append("file", file);
-  const res = await fetch("/api/forensics", { method: "POST", body: form });
+  const res = await fetch("/api/forensics", { method: "POST", body: form, headers: authHeaders() });
   if (!res.ok) return parseErrorOrThrow(res);
   return (await res.json()) as ForensicsResult;
 }
 
 export async function fetchHistory(limit = 10): Promise<AnalysisResult[]> {
-  const res = await fetch(`/api/analyses?limit=${limit}`);
+  const res = await fetch(`/api/analyses?limit=${limit}`, { headers: authHeaders() });
   if (!res.ok) return parseErrorOrThrow(res);
   const body = (await res.json()) as { items: AnalysisResult[] };
   return body.items;

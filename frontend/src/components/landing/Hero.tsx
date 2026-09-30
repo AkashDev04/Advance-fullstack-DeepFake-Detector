@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ScanVisual } from "./ScanVisual";
+import { PORTRAIT_ACCURACY_LABEL } from "../../config/projectFacts";
 import "./Hero.css";
 
 export function Hero() {
@@ -25,7 +26,7 @@ export function Hero() {
         </div>
         <div className="hero__stats">
           <div>
-            <span className="hero__stat-value">95.8%</span>
+            <span className="hero__stat-value">{PORTRAIT_ACCURACY_LABEL}</span>
             <span className="hero__stat-label">Accuracy on the portrait test set</span>
           </div>
           <div>

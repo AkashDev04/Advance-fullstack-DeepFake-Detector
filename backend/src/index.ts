@@ -14,6 +14,7 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import { authRouter } from "./routes/auth.js";
 import { analysesRouter } from "./routes/analyses.js";
 import { forensicsRouter } from "./routes/forensics.js";
+import { evaluationRouter } from "./routes/evaluation.js";
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 app.use("/api/auth", authRouter);
 app.use("/api/analyses", uploadLimiter, analysesRouter);
 app.use("/api/forensics", uploadLimiter, forensicsRouter);
+app.use("/api/evaluation", evaluationRouter);
 
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 app.use(errorHandler);

@@ -27,3 +27,6 @@
 .history__confidence { font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-tertiary); }
 
 .history__empty { color: var(--text-tertiary); font-size: 0.85rem; }
+
+.history__hint { font-size: 0.8rem; color: var(--text-tertiary); margin: -6px 0 16px; }
+.history__hint a { color: var(--accent-cyan); }

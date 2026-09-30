@@ -14,6 +14,8 @@ export interface AnalysisResult {
   inferenceMs: number;
   gradcamOverlayPngB64?: string;
   createdAt: string;
+  /** false when the server ran the analysis but did not store it (anonymous request). */
+  saved?: boolean;
 }
 
 export interface HeuristicBlock {

@@ -1,10 +1,11 @@
+import { PORTRAIT_ACCURACY_LABEL } from "../../config/projectFacts";
 import "./Limitations.css";
 
 const ITEMS = [
   { label: "Single images only", text: "Video, batch analysis, and audio deepfakes aren't handled yet — one image at a time." },
   {
     label: "Trained primarily on portraits",
-    text: "The classifier was trained on a balanced real/fake portrait dataset, achieving 95.8% accuracy on that portrait test set. Accuracy on non-portrait images (landscapes, objects, screenshots) hasn't been separately measured — for the most reliable results, analyze portrait / headshot photos.",
+    text: `The classifier was trained on a balanced real/fake portrait dataset, achieving ${PORTRAIT_ACCURACY_LABEL} accuracy on that portrait test set. Accuracy on non-portrait images (landscapes, objects, screenshots) hasn't been separately measured — for the most reliable results, analyze portrait / headshot photos.`,
   },
   {
     label: "A signal, not a verdict of record",

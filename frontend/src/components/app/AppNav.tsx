@@ -1,14 +1,24 @@
 import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import "../../styles/landing.css";
 
 export function AppNav() {
+  const { isAuthenticated, logout } = useAuth();
+
   return (
     <nav className="landing__nav">
       <Link to="/" className="wordmark">
         <span className="wordmark__mark" aria-hidden="true" />
         Deepfake Forensics
       </Link>
-      <Link to="/" className="btn btn--ghost">Back to overview</Link>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        {isAuthenticated ? (
+          <button type="button" className="btn btn--ghost" onClick={logout}>Log out</button>
+        ) : (
+          <Link to="/login" className="btn btn--ghost">Log in</Link>
+        )}
+        <Link to="/" className="btn btn--ghost">Back to overview</Link>
+      </div>
     </nav>
   );
 }

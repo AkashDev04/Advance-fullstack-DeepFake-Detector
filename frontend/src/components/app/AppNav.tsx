@@ -12,6 +12,7 @@ export function AppNav() {
         Deepfake Forensics
       </Link>
       <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <Link to="/evaluation" className="btn btn--ghost">Evaluation</Link>
         {isAuthenticated ? (
           <button type="button" className="btn btn--ghost" onClick={logout}>Log out</button>
         ) : (

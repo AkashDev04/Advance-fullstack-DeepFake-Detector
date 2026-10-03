@@ -1,14 +1,5 @@
 .tech-details { margin-top: 24px; padding: 8px 32px; }
-.tech-details summary {
-  padding: 20px 0;
-  cursor: pointer;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  list-style: none;
-}
-.tech-details summary::-webkit-details-marker { display: none; }
-.tech-details summary::before { content: "▸ "; color: var(--accent-cyan); }
-.tech-details[open] summary::before { content: "▾ "; }
+.tech-details__heading { padding: 20px 0 0; font-size: 0.85rem; color: var(--text-secondary); margin: 0; }
 
 .tech-details__grid {
   display: grid;

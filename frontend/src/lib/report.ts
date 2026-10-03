@@ -173,3 +173,23 @@ export async function downloadReport(
   a.remove();
   URL.revokeObjectURL(url);
 }
+
+// A real PDF-generation library (jsPDF, Puppeteer, etc.) would be a new
+// dependency for comparatively little gain here — the browser's own
+// print-to-PDF is already a real PDF, just one click further. Opens the
+// same report in a new tab and triggers print() once it's rendered.
+export async function printReportAsPdf(
+  result: AnalysisResult,
+  forensics: ForensicsResult | null,
+  file?: File | null
+): Promise<void> {
+  const subject = file ? await makeThumbnail(file) : null;
+  const html = buildReportHtml(result, forensics, subject);
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) {
+    throw new Error("Pop-up blocked — allow pop-ups for this site to print the report as a PDF.");
+  }
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.onload = () => printWindow.print();
+}

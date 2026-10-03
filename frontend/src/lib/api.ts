@@ -1,4 +1,4 @@
-import type { AnalysisResult, ForensicsResult, ApiErrorShape } from "../types";
+import type { AnalysisResult, ForensicsResult, ApiErrorShape, EvaluationReport } from "../types";
 import { authHeaders } from "./authToken";
 
 export class ApiRequestError extends Error {
@@ -39,4 +39,10 @@ export async function fetchHistory(limit = 10): Promise<AnalysisResult[]> {
   if (!res.ok) return parseErrorOrThrow(res);
   const body = (await res.json()) as { items: AnalysisResult[] };
   return body.items;
+}
+
+export async function fetchEvaluation(): Promise<EvaluationReport> {
+  const res = await fetch("/api/evaluation");
+  if (!res.ok) return parseErrorOrThrow(res);
+  return (await res.json()) as EvaluationReport;
 }

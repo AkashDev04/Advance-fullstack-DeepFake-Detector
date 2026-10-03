@@ -6,8 +6,30 @@ import type { Request } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { Analysis } from "../models/Analysis.js";
+import { UsageCounter } from "../models/UsageCounter.js";
 import { ApiError } from "../middleware/errorHandler.js";
 import type { AuthedRequest } from "../middleware/auth.js";
+
+// Free-tier cost control: every analysis is a real ML inference call.
+// 5 lifetime analyses per anonymous IP, 10 per logged-in account.
+// Keyed by IP for anonymous — requires `app.set("trust proxy", ...)` in
+// index.ts to see the real client IP behind nginx/Docker, not the proxy's.
+const ANONYMOUS_LIMIT = 5;
+const AUTHENTICATED_LIMIT = 10;
+
+async function checkAndReserveUsage(req: AuthedRequest): Promise<void> {
+  const key = req.userId ? `user:${req.userId}` : `ip:${req.ip}`;
+  const limit = req.userId ? AUTHENTICATED_LIMIT : ANONYMOUS_LIMIT;
+  const counter = await UsageCounter.findOneAndUpdate({ key }, { $setOnInsert: { count: 0 } }, { upsert: true, new: true });
+  if (counter.count >= limit) {
+    throw new ApiError(
+      429,
+      req.userId
+        ? `You've used all ${AUTHENTICATED_LIMIT} of your analyses. Thanks for trying the project!`
+        : `You've used your ${ANONYMOUS_LIMIT} free analyses. Log in for ${AUTHENTICATED_LIMIT} more.`
+    );
+  }
+}
 
 export const analysesRouter = Router();
 
@@ -43,6 +65,7 @@ analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, 
   try {
     if (!req.file) throw new ApiError(400, "No file uploaded (field name must be 'file')");
     const { threshold } = querySchema.parse(req.query);
+    await checkAndReserveUsage(req);
 
     const forwardForm = new FormData();
     forwardForm.append(
@@ -62,6 +85,12 @@ analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, 
     }
 
     const prediction = (await mlResponse.json()) as MlPredictionResponse;
+
+    // Only counts against the quota once the (expensive) ml-service call
+    // actually succeeded — a bad upload that never reaches the model
+    // shouldn't burn someone's free analyses.
+    const usageKey = req.userId ? `user:${req.userId}` : `ip:${req.ip}`;
+    await UsageCounter.updateOne({ key: usageKey }, { $inc: { count: 1 } });
 
     const fields = {
       filename: req.file.originalname,

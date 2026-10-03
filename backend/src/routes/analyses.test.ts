@@ -6,6 +6,14 @@ import type { AuthedRequest } from "../middleware/auth.js";
 vi.mock("../models/Analysis.js", () => ({
   Analysis: { create: vi.fn(), find: vi.fn(), findById: vi.fn() },
 }));
+// analyses.ts now checks/increments a usage quota on every POST — without
+// this mock, that hits a real (nonexistent) MongoDB connection and every
+// POST test hangs until it times out. Defaults to a low count so the quota
+// itself never blocks a test that isn't specifically testing the quota
+// (that's usageLimit.test.ts's job).
+vi.mock("../models/UsageCounter.js", () => ({
+  UsageCounter: { findOneAndUpdate: vi.fn().mockResolvedValue({ count: 0 }), updateOne: vi.fn().mockResolvedValue({}) },
+}));
 
 const { Analysis } = await import("../models/Analysis.js");
 const { analysesRouter } = await import("./analyses.js");

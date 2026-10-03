@@ -10,8 +10,8 @@ export function TechnicalDetails({ result, forensics }: Props) {
   if (!result) return null;
 
   return (
-    <details className="panel tech-details">
-      <summary>Technical details</summary>
+    <div className="panel tech-details">
+      <p className="tech-details__heading">Technical details</p>
       <div className="tech-details__grid">
         <div className="tech-details__item">Model architecture<strong>EfficientNet-B3</strong></div>
         <div className="tech-details__item">Model version<strong>{result.modelVersion}</strong></div>
@@ -29,6 +29,6 @@ export function TechnicalDetails({ result, forensics }: Props) {
           </>
         )}
       </div>
-    </details>
+    </div>
   );
 }

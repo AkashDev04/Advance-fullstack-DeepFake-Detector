@@ -27,7 +27,7 @@ export function Hero() {
         <div className="hero__stats">
           <div>
             <span className="hero__stat-value">{PORTRAIT_ACCURACY_LABEL}</span>
-            <span className="hero__stat-label">Accuracy on the portrait test set</span>
+            <span className="hero__stat-label">Accuracy on 307 held-out portrait images</span>
           </div>
           <div>
             <span className="hero__stat-value">~102,800</span>

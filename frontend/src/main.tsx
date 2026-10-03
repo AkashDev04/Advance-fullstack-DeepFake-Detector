@@ -5,6 +5,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { Landing } from "./pages/Landing";
 import { Analyzer } from "./pages/Analyzer";
 import { Auth } from "./pages/Auth";
+import { Evaluation } from "./pages/Evaluation";
 import "./styles/global.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -15,6 +16,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/" element={<Landing />} />
           <Route path="/app" element={<Analyzer />} />
           <Route path="/login" element={<Auth />} />
+          <Route path="/evaluation" element={<Evaluation />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

@@ -52,3 +52,23 @@ export interface ForensicsResult {
 export interface ApiErrorShape {
   error: string;
 }
+
+export interface EvaluationReport {
+  n_samples: number;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1: number;
+  roc_auc: number;
+  pr_auc: number;
+  false_positive_rate: number;
+  false_negative_rate: number;
+  confusion_matrix: number[][];
+  latency_mean_ms: number;
+  latency_median_ms: number;
+  latency_p95_ms: number;
+  model_path: string;
+  threshold: number;
+  data_dir: string;
+  images: { confusion_matrix?: string; roc_curve?: string };
+}

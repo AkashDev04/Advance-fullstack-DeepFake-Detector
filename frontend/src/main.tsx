@@ -6,6 +6,7 @@ import { Landing } from "./pages/Landing";
 import { Analyzer } from "./pages/Analyzer";
 import { Auth } from "./pages/Auth";
 import { Evaluation } from "./pages/Evaluation";
+import { Admin } from "./pages/Admin";
 import "./styles/global.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
@@ -17,6 +18,7 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           <Route path="/app" element={<Analyzer />} />
           <Route path="/login" element={<Auth />} />
           <Route path="/evaluation" element={<Evaluation />} />
+          <Route path="/admin" element={<Admin />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

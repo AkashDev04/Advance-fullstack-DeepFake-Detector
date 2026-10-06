@@ -1,23 +1,48 @@
-.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-.auth-card { width: 100%; max-width: 400px; padding: 36px 32px; }
-.auth-card__title { font-family: var(--font-display); font-weight: 700; font-size: var(--step-2); margin: 0 0 8px; }
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  animation: page-fade-up 0.58s var(--ease-out) both;
+}
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 38px 34px;
+  box-shadow: var(--shadow-soft);
+}
+.auth-card__title { font-family: var(--font-display); font-weight: 800; font-size: var(--step-2); margin: 0 0 8px; letter-spacing: 0; }
 .auth-card__sub { color: var(--text-secondary); font-size: 0.88rem; margin: 0 0 28px; }
 
 .auth-field { margin-bottom: 18px; }
 .auth-field label { display: block; font-size: 0.78rem; color: var(--text-tertiary); margin-bottom: 6px; }
 .auth-field input {
   width: 100%;
-  padding: 11px 14px;
+  padding: 13px 14px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line-strong);
-  background: var(--surface-800);
+  background: rgba(255, 255, 255, 0.055);
   color: var(--text-primary);
   font-size: 0.9rem;
+  transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
 }
-.auth-field input:focus { outline: 2px solid var(--accent-cyan); outline-offset: 1px; }
+.auth-field input:focus {
+  outline: none;
+  border-color: var(--accent-cyan);
+  background: rgba(79, 209, 255, 0.07);
+  box-shadow: 0 0 0 4px rgba(79, 209, 255, 0.08);
+}
 
 .auth-submit { width: 100%; justify-content: center; margin-top: 6px; }
-.auth-error { font-size: 0.85rem; color: var(--verdict-fake); margin: 0 0 16px; }
+.auth-error {
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 84, 112, 0.24);
+  border-radius: var(--radius-sm);
+  background: var(--verdict-fake-dim);
+  font-size: 0.85rem;
+  color: var(--verdict-fake);
+  margin: 0 0 16px;
+}
 .auth-switch { text-align: center; margin-top: 22px; font-size: 0.85rem; color: var(--text-tertiary); }
 .auth-switch button { background: none; border: none; color: var(--accent-cyan); cursor: pointer; font-size: inherit; padding: 0; text-decoration: underline; }
 .auth-skip { text-align: center; margin-top: 12px; }

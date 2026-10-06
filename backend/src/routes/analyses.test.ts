@@ -12,7 +12,19 @@ vi.mock("../models/Analysis.js", () => ({
 // itself never blocks a test that isn't specifically testing the quota
 // (that's usageLimit.test.ts's job).
 vi.mock("../models/UsageCounter.js", () => ({
-  UsageCounter: { findOneAndUpdate: vi.fn().mockResolvedValue({ count: 0 }), updateOne: vi.fn().mockResolvedValue({}) },
+  // quota.ts's assertQuotaNotExceeded() calls findOne() (missing here before
+  // this fix — caused every POST to 500, since calling undefined() on the
+  // mock threw, and the error handler turned that into a 500, not a hang).
+  UsageCounter: {
+    findOne: vi.fn().mockResolvedValue(null),
+    findOneAndUpdate: vi.fn().mockResolvedValue({ count: 0 }),
+    updateOne: vi.fn().mockResolvedValue({}),
+  },
+}));
+vi.mock("../models/SystemCounter.js", () => ({
+  SystemCounter: {
+    findOneAndUpdate: vi.fn().mockResolvedValue({ key: "failedInference", value: 1 }),
+  },
 }));
 
 const { Analysis } = await import("../models/Analysis.js");
@@ -63,6 +75,13 @@ describe("POST /api/analyses", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500, text: async () => "boom" }));
     const res = await request(buildApp("user-1")).post("/api/analyses").attach("file", Buffer.from([0xff, 0xd8, 0xff]), jpeg());
     expect(res.status).toBe(502);
+  });
+
+  it("returns a clear 502 when the ml-service is unavailable", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("ECONNREFUSED")));
+    const res = await request(buildApp("user-1")).post("/api/analyses").attach("file", Buffer.from([0xff, 0xd8, 0xff]), jpeg());
+    expect(res.status).toBe(502);
+    expect(res.body.error).toContain("ML service is unavailable");
   });
 
   it("anonymous: returns the full result but does NOT save it", async () => {

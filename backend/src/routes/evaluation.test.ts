@@ -23,11 +23,20 @@ describe("GET /api/evaluation", () => {
   it("proxies the real report on success", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ n_samples: 312, accuracy: 0.951 }) })
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          n_samples: 312,
+          accuracy: 0.951,
+          images: { confusion_matrix: "/evaluation/images/confusion_matrix.png" },
+        }),
+      })
     );
     const res = await request(buildApp()).get("/api/evaluation");
     expect(res.status).toBe(200);
     expect(res.body.n_samples).toBe(312);
+    expect(res.body.images.confusion_matrix).toBe("/api/evaluation/images/confusion_matrix.png");
   });
 });
 

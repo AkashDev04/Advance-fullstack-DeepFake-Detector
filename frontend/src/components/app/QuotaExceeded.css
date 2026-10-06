@@ -1,0 +1,7 @@
+.quota-card { padding: 32px; text-align: center; }
+.quota-card__title { font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); margin: 0 0 18px; }
+.quota-card__perks { list-style: none; margin: 0 0 24px; padding: 0; text-align: left; display: inline-block; }
+.quota-card__perks li { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px; }
+.quota-card__perks li::before { content: "✓ "; color: var(--verdict-real); font-weight: 700; }
+.quota-card__countdown { font-family: var(--font-display); font-size: var(--step-2); color: var(--accent-cyan); margin: 4px 0 20px; }
+.quota-card__actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }

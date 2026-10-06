@@ -11,8 +11,9 @@ export function AppNav() {
         <span className="wordmark__mark" aria-hidden="true" />
         Deepfake Forensics
       </Link>
-      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+      <div className="nav-actions">
         <Link to="/evaluation" className="btn btn--ghost">Evaluation</Link>
+        {isAuthenticated && <Link to="/admin" className="btn btn--ghost">Admin</Link>}
         {isAuthenticated ? (
           <button type="button" className="btn btn--ghost" onClick={logout}>Log out</button>
         ) : (

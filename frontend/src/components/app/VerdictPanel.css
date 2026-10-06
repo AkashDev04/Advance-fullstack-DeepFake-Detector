@@ -1,4 +1,8 @@
-.verdict-panel { padding: 32px; min-height: 340px; }
+.verdict-panel {
+  padding: 32px;
+  min-height: 340px;
+  box-shadow: var(--shadow-soft);
+}
 
 .verdict-panel__empty {
   height: 280px;
@@ -11,6 +15,19 @@
   margin: 0 auto;
 }
 
+.verdict-panel__empty::before {
+  content: "";
+  width: 56px;
+  height: 56px;
+  display: block;
+  margin: 0 auto 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(79, 209, 255, 0.22);
+  background:
+    linear-gradient(135deg, rgba(79, 209, 255, 0.24), transparent),
+    rgba(255, 255, 255, 0.04);
+}
+
 .verdict-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
 .verdict-head__label { font-size: 0.8rem; color: var(--text-tertiary); }
 
@@ -20,7 +37,7 @@
 .risk-pill--high, .risk-pill--critical { color: var(--verdict-fake); border-color: var(--verdict-fake-dim); background: var(--verdict-fake-dim); }
 .risk-pill--inconclusive { color: var(--text-secondary); border-color: var(--line-strong); background: transparent; }
 
-.verdict-climax { display: flex; align-items: center; gap: 28px; margin-bottom: 8px; }
+.verdict-climax { display: flex; align-items: center; gap: 28px; margin-bottom: 8px; animation: page-fade-up 0.45s var(--ease-out) both; }
 
 .verdict-climax__label {
   font-family: var(--font-display);
@@ -34,5 +51,16 @@
 .verdict-climax__sub { color: var(--text-tertiary); font-size: 0.85rem; margin-top: 6px; }
 
 .verdict-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); }
-.verdict-meta__item { font-size: 0.76rem; color: var(--text-tertiary); }
+.verdict-meta__item {
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 0.76rem;
+  color: var(--text-tertiary);
+}
 .verdict-meta__item strong { display: block; color: var(--text-secondary); font-weight: 500; font-size: 0.85rem; margin-top: 3px; }
+
+@media (max-width: 560px) {
+  .verdict-climax { align-items: flex-start; flex-direction: column; }
+  .verdict-meta { grid-template-columns: 1fr; }
+}

@@ -8,7 +8,12 @@ export const evaluationRouter = Router();
 // ml-service directly, even for something as low-stakes as a static PNG.
 evaluationRouter.get("/", async (_req, res, next) => {
   try {
-    const mlResponse = await fetch(`${env.mlServiceUrl}/evaluation`);
+    let mlResponse: Response;
+    try {
+      mlResponse = await fetch(`${env.mlServiceUrl}/evaluation`);
+    } catch {
+      throw new ApiError(502, "ML service is unavailable. Start the ml-service and try again.");
+    }
     if (mlResponse.status === 404) {
       const detail = await mlResponse.text();
       throw new ApiError(404, `No evaluation report yet: ${detail}`);
@@ -16,7 +21,18 @@ evaluationRouter.get("/", async (_req, res, next) => {
     if (!mlResponse.ok) {
       throw new ApiError(502, `ML service error (${mlResponse.status})`);
     }
-    res.json(await mlResponse.json());
+    const report = await mlResponse.json();
+    const images = report.images && typeof report.images === "object"
+      ? Object.fromEntries(
+          Object.entries(report.images).map(([key, value]) => [
+            key,
+            typeof value === "string" && value.startsWith("/evaluation/images/")
+              ? `/api${value}`
+              : value,
+          ])
+        )
+      : {};
+    res.json({ ...report, images });
   } catch (err) {
     next(err);
   }
@@ -28,7 +44,12 @@ evaluationRouter.get("/images/:filename", async (req, res, next) => {
     if (!/^[a-zA-Z0-9_-]+\.png$/.test(filename)) {
       throw new ApiError(400, "Invalid filename");
     }
-    const mlResponse = await fetch(`${env.mlServiceUrl}/evaluation/images/${filename}`);
+    let mlResponse: Response;
+    try {
+      mlResponse = await fetch(`${env.mlServiceUrl}/evaluation/images/${filename}`);
+    } catch {
+      throw new ApiError(502, "ML service is unavailable. Start the ml-service and try again.");
+    }
     if (!mlResponse.ok) {
       throw new ApiError(mlResponse.status === 404 ? 404 : 502, "Image not available");
     }

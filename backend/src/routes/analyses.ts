@@ -6,30 +6,10 @@ import type { Request } from "express";
 import { z } from "zod";
 import { env } from "../config/env.js";
 import { Analysis } from "../models/Analysis.js";
-import { UsageCounter } from "../models/UsageCounter.js";
+import { assertQuotaNotExceeded, reserveQuota } from "../lib/quota.js";
 import { ApiError } from "../middleware/errorHandler.js";
 import type { AuthedRequest } from "../middleware/auth.js";
-
-// Free-tier cost control: every analysis is a real ML inference call.
-// 5 lifetime analyses per anonymous IP, 10 per logged-in account.
-// Keyed by IP for anonymous — requires `app.set("trust proxy", ...)` in
-// index.ts to see the real client IP behind nginx/Docker, not the proxy's.
-const ANONYMOUS_LIMIT = 5;
-const AUTHENTICATED_LIMIT = 10;
-
-async function checkAndReserveUsage(req: AuthedRequest): Promise<void> {
-  const key = req.userId ? `user:${req.userId}` : `ip:${req.ip}`;
-  const limit = req.userId ? AUTHENTICATED_LIMIT : ANONYMOUS_LIMIT;
-  const counter = await UsageCounter.findOneAndUpdate({ key }, { $setOnInsert: { count: 0 } }, { upsert: true, new: true });
-  if (counter.count >= limit) {
-    throw new ApiError(
-      429,
-      req.userId
-        ? `You've used all ${AUTHENTICATED_LIMIT} of your analyses. Thanks for trying the project!`
-        : `You've used your ${ANONYMOUS_LIMIT} free analyses. Log in for ${AUTHENTICATED_LIMIT} more.`
-    );
-  }
-}
+import { SystemCounter } from "../models/SystemCounter.js";
 
 export const analysesRouter = Router();
 
@@ -61,11 +41,25 @@ const querySchema = z.object({
 
 // POST /api/analyses — proxy the upload to the ML service, persist the result.
 // The Node layer owns validation, auth, and persistence; it never does inference itself.
+function trackFailedInference() {
+  void SystemCounter.findOneAndUpdate(
+    { key: "failedInference" },
+    { $inc: { value: 1 } },
+    { upsert: true, new: true }
+  ).catch((err) => {
+    console.error("Could not record failed inference:", err);
+  });
+}
+
 analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, next) => {
   try {
     if (!req.file) throw new ApiError(400, "No file uploaded (field name must be 'file')");
     const { threshold } = querySchema.parse(req.query);
-    await checkAndReserveUsage(req);
+
+    // Pre-check only — don't burn a real ml-service call on someone already
+    // over quota. The actual reservation (with a race-safe re-check) happens
+    // after the call succeeds, below.
+    await assertQuotaNotExceeded(req);
 
     const forwardForm = new FormData();
     forwardForm.append(
@@ -74,13 +68,20 @@ analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, 
       req.file.originalname
     );
 
-    const mlResponse = await fetch(
-      `${env.mlServiceUrl}/predict?threshold=${threshold}&include_gradcam=true`,
-      { method: "POST", body: forwardForm }
-    );
+    let mlResponse: Response;
+    try {
+      mlResponse = await fetch(
+        `${env.mlServiceUrl}/predict?threshold=${threshold}&include_gradcam=true`,
+        { method: "POST", body: forwardForm }
+      );
+    } catch {
+      trackFailedInference();
+      throw new ApiError(502, "ML service is unavailable. Start the ml-service and try again.");
+    }
 
     if (!mlResponse.ok) {
       const detail = await mlResponse.text();
+      trackFailedInference();
       throw new ApiError(502, `ML service error (${mlResponse.status}): ${detail}`);
     }
 
@@ -88,9 +89,10 @@ analysesRouter.post("/", upload.single("file"), async (req: AuthedRequest, res, 
 
     // Only counts against the quota once the (expensive) ml-service call
     // actually succeeded — a bad upload that never reaches the model
-    // shouldn't burn someone's free analyses.
-    const usageKey = req.userId ? `user:${req.userId}` : `ip:${req.ip}`;
-    await UsageCounter.updateOne({ key: usageKey }, { $inc: { count: 1 } });
+    // shouldn't burn someone's free analyses. Re-checks the limit (not just
+    // increments) to close the race where two requests both pass the
+    // pre-check above before either has incremented.
+    await reserveQuota(req);
 
     const fields = {
       filename: req.file.originalname,

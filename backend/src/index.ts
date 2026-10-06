@@ -14,6 +14,7 @@ import { authRouter } from "./routes/auth.js";
 import { analysesRouter } from "./routes/analyses.js";
 import { forensicsRouter } from "./routes/forensics.js";
 import { evaluationRouter } from "./routes/evaluation.js";
+import { adminRouter } from "./routes/admin.js";
 
 const app = express();
 // Required so req.ip reflects the real client IP, not the nginx/Docker
@@ -36,6 +37,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/analyses", analysesRouter);
 app.use("/api/forensics", forensicsRouter);
 app.use("/api/evaluation", evaluationRouter);
+app.use("/api/admin", adminRouter);
 
 app.use((_req, res) => res.status(404).json({ error: "Not found" }));
 app.use(errorHandler);

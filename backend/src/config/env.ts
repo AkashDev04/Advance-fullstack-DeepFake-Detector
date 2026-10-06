@@ -12,4 +12,9 @@ export const env = {
   jwtSecret: required("JWT_SECRET", "dev_only_change_me"),
   mlServiceUrl: required("ML_SERVICE_URL", "http://localhost:8000"),
   corsOrigin: process.env.CORS_ORIGIN ?? "http://localhost:5173",
+  adminEmails: (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean),
 };
+

@@ -51,6 +51,10 @@ export interface ForensicsResult {
 
 export interface ApiErrorShape {
   error: string;
+  code?: string;
+  scope?: "guest" | "user";
+  limit?: number;
+  resetAt?: string;
 }
 
 export interface EvaluationReport {
@@ -71,4 +75,48 @@ export interface EvaluationReport {
   threshold: number;
   data_dir: string;
   images: { confusion_matrix?: string; roc_curve?: string };
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  name?: string;
+  role: "user" | "admin";
+  disabled: boolean;
+  quotaLimit: number;
+  quotaUnlimited: boolean;
+  quotaUsedToday: number;
+  analysisCount: number;
+  lastSeenAt?: string;
+  createdAt: string;
+}
+
+export interface AdminActivity {
+  id: string;
+  type: "analysis";
+  label: string;
+  userEmail?: string;
+  createdAt: string;
+}
+
+export interface AdminOverview {
+  totals: {
+    totalUsers: number;
+    totalAnalyses: number;
+    analysesToday: number;
+    activeUsers: number;
+    failedInferenceCount: number;
+  };
+  distribution: {
+    real: number;
+    fake: number;
+    uncertain: number;
+  };
+  model: {
+    currentVersion: string;
+    versions: string[];
+    latestInferenceMs: number | null;
+    lastUpdatedAt: string | null;
+  };
+  recentActivity: AdminActivity[];
 }

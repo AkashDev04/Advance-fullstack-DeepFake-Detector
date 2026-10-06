@@ -8,9 +8,14 @@ export function Nav() {
         <span className="wordmark__mark" aria-hidden="true" />
         Deepfake Forensics
       </Link>
-      <Link to="/app" className="btn btn--primary">
-        Launch analyzer
-      </Link>
+      <div className="nav-actions">
+        <Link to="/evaluation" className="btn btn--ghost">
+          Evaluation dashboard
+        </Link>
+        <Link to="/app" className="btn btn--primary">
+          Launch analyzer
+        </Link>
+      </div>
     </nav>
   );
 }

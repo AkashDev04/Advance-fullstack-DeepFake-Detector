@@ -1,11 +1,12 @@
 :root {
   /* Surfaces — deep charcoal, not pure-black HUD */
-  --bg-950: #08090d;
-  --bg-900: #0c0e14;
-  --surface-800: #12141c;
-  --surface-700: #181b26;
-  --line: rgba(200, 210, 235, 0.09);
-  --line-strong: rgba(200, 210, 235, 0.18);
+  --bg-950: #07080c;
+  --bg-900: #0b0d13;
+  --surface-800: #121620;
+  --surface-700: #1a1f2b;
+  --surface-glass: rgba(18, 22, 32, 0.72);
+  --line: rgba(212, 221, 245, 0.1);
+  --line-strong: rgba(212, 221, 245, 0.2);
 
   /* Text */
   --text-primary: #f2f4f9;
@@ -18,6 +19,8 @@
   /* Atmospheric accent (indigo/violet) — depth, gradients, glow. Not everywhere. */
   --accent-violet: #8b7dfb;
   --accent-violet-dim: rgba(139, 125, 251, 0.12);
+  --accent-mint: #34e7a8;
+  --accent-rose: #ff6f91;
 
   /* Semantic verdict colors — fixed meaning, never decorative */
   --verdict-real: #34e7a8;
@@ -40,9 +43,12 @@
   --step-4: clamp(2.9rem, 2.2rem + 3.5vw, 4.6rem);
 
   --content-max: 1180px;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --shadow-soft: 0 24px 80px rgba(0, 0, 0, 0.28);
+  --shadow-glow: 0 0 0 1px rgba(79, 209, 255, 0.14), 0 24px 72px rgba(79, 209, 255, 0.12);
 }

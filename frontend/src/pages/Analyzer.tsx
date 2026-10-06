@@ -8,6 +8,7 @@ import { EvidencePanel } from "../components/app/EvidencePanel";
 import { ReportDownload } from "../components/app/ReportDownload";
 import { TechnicalDetails } from "../components/app/TechnicalDetails";
 import { HistoryList } from "../components/app/HistoryList";
+import { QuotaExceeded } from "../components/app/QuotaExceeded";
 import { useAuth } from "../context/AuthContext";
 import { analyzeImage, runForensics, fetchHistory, ApiRequestError } from "../lib/api";
 import type { AnalysisResult, ForensicsResult } from "../types";
@@ -24,6 +25,8 @@ export function Analyzer() {
   const [forensics, setForensics] = useState<ForensicsResult | null>(null);
   const [forensicsLoading, setForensicsLoading] = useState(false);
   const [forensicsError, setForensicsError] = useState<string | null>(null);
+
+  const [quota, setQuota] = useState<{ scope: "guest" | "user"; limit: number; resetAt: string } | null>(null);
 
   const [history, setHistory] = useState<AnalysisResult[]>([]);
 
@@ -45,43 +48,45 @@ export function Analyzer() {
     fetchHistory(10).then(setHistory).catch(() => {});
   }, [isAuthenticated]);
 
-  // Both the main verdict and the supplementary signals (ELA/Ghost/DCT/
-  // Metadata/Artifacts) run together, automatically, from one click of
-  // "Run analysis" — no separate button for the signals, but nothing fires
-  // just from picking a file either.
+  // Sequential, not parallel: forensics must never fire once the daily
+  // quota is exhausted, and the only reliable way to know that is to see
+  // how the main analysis call actually resolved.
   async function handleAnalyze() {
     if (!file) return;
     setLoading(true);
     setError(null);
-    setForensicsLoading(true);
+    setQuota(null);
+    setForensics(null);
     setForensicsError(null);
 
-    const analysisPromise = analyzeImage(file, threshold);
-    const forensicsPromise = runForensics(file);
-
-    const [analysisOutcome, forensicsOutcome] = await Promise.allSettled([analysisPromise, forensicsPromise]);
-
-    if (analysisOutcome.status === "fulfilled") {
-      const analysis = analysisOutcome.value;
-      setResult(analysis);
-      if (isAuthenticated && analysis.saved === false) {
-        // We hold a token but the server treated the request as anonymous:
-        // the token expired or is invalid. Say so instead of silently not saving.
-        logout();
-        setError("Your session expired, so this analysis wasn't saved. Log in again to keep your history.");
+    let analysis: AnalysisResult;
+    try {
+      analysis = await analyzeImage(file, threshold);
+    } catch (err) {
+      if (err instanceof ApiRequestError && err.quota) {
+        setQuota(err.quota);
       } else {
-        setHistory((prev) => [analysis, ...prev].slice(0, 10));
+        setError(err instanceof ApiRequestError ? err.message : "Could not reach the backend. Is it running on the configured port?");
       }
+      setLoading(false);
+      return;
+    }
+
+    setResult(analysis);
+    if (isAuthenticated && analysis.saved === false) {
+      // We hold a token but the server treated the request as anonymous:
+      // the token expired or is invalid. Say so instead of silently not saving.
+      logout();
+      setError("Your session expired, so this analysis wasn't saved. Log in again to keep your history.");
     } else {
-      const err = analysisOutcome.reason;
-      setError(err instanceof ApiRequestError ? err.message : "Could not reach the backend. Is it running on the configured port?");
+      setHistory((prev) => [analysis, ...prev].slice(0, 10));
     }
     setLoading(false);
 
-    if (forensicsOutcome.status === "fulfilled") {
-      setForensics(forensicsOutcome.value);
-    } else {
-      const err = forensicsOutcome.reason;
+    setForensicsLoading(true);
+    try {
+      setForensics(await runForensics(file));
+    } catch (err) {
       setForensicsError(err instanceof ApiRequestError ? err.message : "Could not run forensic signals");
     }
     setForensicsLoading(false);
@@ -114,15 +119,16 @@ export function Analyzer() {
             {error && <p className="analyzer__error">{error}</p>}
           </div>
 
-          <VerdictPanel result={result} loading={loading} />
+          {quota ? <QuotaExceeded scope={quota.scope} limit={quota.limit} resetAt={quota.resetAt} /> : <VerdictPanel result={result} loading={loading} />}
         </div>
 
-        <ReportDownload result={result} forensics={forensics} file={file} />
-
-        <DecisionBreakdown result={result} forensics={forensics} />
-        <EvidencePanel forensics={forensics} loading={forensicsLoading} error={forensicsError} />
-        <TechnicalDetails result={result} forensics={forensics} />
-        <HistoryList items={history} signedIn={isAuthenticated} />
+        {!quota && <ReportDownload result={result} forensics={forensics} file={file} />}
+        {!quota && <DecisionBreakdown result={result} forensics={forensics} />}
+        {!quota && <EvidencePanel forensics={forensics} loading={forensicsLoading} error={forensicsError} />}
+        {!quota && <TechnicalDetails result={result} forensics={forensics} />}
+        <div id="session-history">
+          <HistoryList items={history} signedIn={isAuthenticated} />
+        </div>
       </div>
     </div>
   );

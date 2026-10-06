@@ -30,7 +30,7 @@ export function Hero() {
             <span className="hero__stat-label">Accuracy on 307 held-out portrait images</span>
           </div>
           <div>
-            <span className="hero__stat-value">~102,800</span>
+            <span className="hero__stat-value">350,000+</span>
             <span className="hero__stat-label">Training images, balanced</span>
           </div>
           <div>

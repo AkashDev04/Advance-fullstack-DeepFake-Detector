@@ -17,4 +17,3 @@ export const env = {
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean),
 };
-

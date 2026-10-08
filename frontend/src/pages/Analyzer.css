@@ -79,3 +79,12 @@
   .analyzer__grid { grid-template-columns: 1fr; }
   .analyzer__intro::after { display: none; }
 }
+
+/* ───────── Post-analysis layout: one aligned, evenly spaced stack ───────── */
+.analyzer__grid { align-items: stretch; }
+.analyzer__grid > * { min-width: 0; }
+.analyzer__section-title { display: flex; align-items: center; gap: 16px; margin: 48px 0 20px; font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; }
+.analyzer__section-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--line-strong), transparent); }
+.analyzer__results { display: grid; gap: 24px; }
+.analyzer__results > * { margin-top: 0 !important; min-width: 0; }
+.analyzer__results > .panel { box-shadow: var(--shadow-soft); }

@@ -9,6 +9,7 @@ import { ReportDownload } from "../components/app/ReportDownload";
 import { TechnicalDetails } from "../components/app/TechnicalDetails";
 import { HistoryList } from "../components/app/HistoryList";
 import { QuotaExceeded } from "../components/app/QuotaExceeded";
+import { SampleLinks } from "../components/app/SampleLinks";
 import { useAuth } from "../context/AuthContext";
 import { analyzeImage, runForensics, fetchHistory, ApiRequestError } from "../lib/api";
 import type { AnalysisResult, ForensicsResult } from "../types";
@@ -112,6 +113,7 @@ export function Analyzer() {
               onSelect={(f) => { setFile(f); setResult(null); setForensics(null); setError(null); }}
               onError={setError}
             />
+            <SampleLinks />
             <ThresholdControl value={threshold} onChange={setThreshold} />
             <button type="button" className="btn btn--primary analyzer__submit" onClick={handleAnalyze} disabled={!file || loading}>
               {loading ? "Analyzing…" : "Run analysis"}
@@ -122,10 +124,17 @@ export function Analyzer() {
           {quota ? <QuotaExceeded scope={quota.scope} limit={quota.limit} resetAt={quota.resetAt} /> : <VerdictPanel result={result} loading={loading} />}
         </div>
 
-        {!quota && <ReportDownload result={result} forensics={forensics} file={file} />}
-        {!quota && <DecisionBreakdown result={result} forensics={forensics} />}
-        {!quota && <EvidencePanel forensics={forensics} loading={forensicsLoading} error={forensicsError} />}
-        {!quota && <TechnicalDetails result={result} forensics={forensics} />}
+        {!quota && result && (
+          <>
+            <h2 className="analyzer__section-title">Analysis breakdown</h2>
+            <div className="analyzer__results">
+              <ReportDownload result={result} forensics={forensics} file={file} />
+              <DecisionBreakdown result={result} forensics={forensics} originalUrl={previewUrl} />
+              <EvidencePanel forensics={forensics} loading={forensicsLoading} error={forensicsError} />
+              <TechnicalDetails result={result} forensics={forensics} />
+            </div>
+          </>
+        )}
         <div id="session-history">
           <HistoryList items={history} signedIn={isAuthenticated} />
         </div>

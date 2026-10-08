@@ -69,12 +69,13 @@
 
 .hero__stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.hero__stat-value { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; display: block; }
+.hero__stat-value { font-family: var(--font-display); font-size: clamp(1.35rem, 1rem + 1.1vw, 1.9rem); font-weight: 700; display: block; line-height: 1.1; overflow-wrap: anywhere; }
 .hero__stat-label { font-size: 0.76rem; color: var(--text-tertiary); margin-top: 4px; display: block; }
 .hero__stats > div {
+  min-width: 0;
   min-height: 116px;
   padding: 16px;
   border: 1px solid var(--line);

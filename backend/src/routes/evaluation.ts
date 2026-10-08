@@ -21,7 +21,7 @@ evaluationRouter.get("/", async (_req, res, next) => {
     if (!mlResponse.ok) {
       throw new ApiError(502, `ML service error (${mlResponse.status})`);
     }
-    const report = await mlResponse.json();
+    const report = (await mlResponse.json()) as { images?: Record<string, unknown>; [key: string]: unknown };
     const images = report.images && typeof report.images === "object"
       ? Object.fromEntries(
           Object.entries(report.images).map(([key, value]) => [

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { AppNav } from "../components/app/AppNav";
 import {
@@ -84,7 +84,7 @@ export function Admin() {
     setOverview(await fetchAdminOverview());
   }
 
-  async function loadUsers(nextSearch = search) {
+  const loadUsers = useCallback(async (nextSearch: string) => {
     const items = await fetchAdminUsers(nextSearch);
     setUsers(items);
     setDrafts((prev) => {
@@ -96,7 +96,7 @@ export function Admin() {
       }
       return next;
     });
-  }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -131,7 +131,7 @@ export function Admin() {
       loadUsers(search).catch((err) => setError(err instanceof ApiRequestError ? err.message : "Could not search users."));
     }, 220);
     return () => window.clearTimeout(handle);
-  }, [search]);
+  }, [search, loadUsers]);
 
   const totalQuotaUsed = useMemo(() => users.reduce((sum, user) => sum + user.quotaUsedToday, 0), [users]);
   const unlimitedUsers = useMemo(() => users.filter((user) => user.quotaUnlimited).length, [users]);
@@ -195,7 +195,7 @@ export function Admin() {
     setError(null);
     try {
       await deleteAdminUserHistory(user.id);
-      await Promise.all([loadUsers(), loadOverview()]);
+      await Promise.all([loadUsers(search), loadOverview()]);
     } catch (err) {
       setError(err instanceof ApiRequestError ? err.message : "Could not delete history.");
     } finally {

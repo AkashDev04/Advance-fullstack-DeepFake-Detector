@@ -103,7 +103,7 @@
   font-size: 0.76rem;
   color: var(--text-tertiary);
 }
-.eval-meta__item strong { display: block; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; margin-top: 3px; }
+.eval-meta__item strong { min-width: 0; overflow-wrap: anywhere; word-break: break-word; display: block; color: var(--text-secondary); font-size: 0.85rem; font-weight: 500; margin-top: 3px; }
 
 @media (max-width: 860px) {
   .eval-stats { grid-template-columns: repeat(2, 1fr); }

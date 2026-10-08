@@ -1,14 +1,16 @@
 import { useState } from "react";
 import type { AnalysisResult, ForensicsResult } from "../../types";
 import { buildNarrative, buildIndicators } from "../../lib/decisionText";
+import { CompareSlider } from "./CompareSlider";
 import "./DecisionBreakdown.css";
 
 interface Props {
   result: AnalysisResult | null;
   forensics: ForensicsResult | null;
+  originalUrl?: string | null;
 }
 
-export function DecisionBreakdown({ result, forensics }: Props) {
+export function DecisionBreakdown({ result, forensics, originalUrl }: Props) {
   const [showGradcam, setShowGradcam] = useState(true);
   if (!result) return null;
 
@@ -40,7 +42,11 @@ export function DecisionBreakdown({ result, forensics }: Props) {
               </button>
               {showGradcam && (
                 <div className="why__gradcam-image">
-                  <img src={`data:image/png;base64,${result.gradcamOverlayPngB64}`} alt="Grad-CAM attention overlay" />
+                  {originalUrl ? (
+                    <CompareSlider originalSrc={originalUrl} overlaySrc={`data:image/png;base64,${result.gradcamOverlayPngB64}`} />
+                  ) : (
+                    <img src={`data:image/png;base64,${result.gradcamOverlayPngB64}`} alt="Grad-CAM attention overlay" />
+                  )}
                 </div>
               )}
               <p className="why__gradcam-caption">

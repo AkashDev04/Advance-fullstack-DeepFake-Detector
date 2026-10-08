@@ -102,3 +102,7 @@ button { cursor: pointer; }
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Long unbroken strings (model filenames like balanced_retrained_fast_model.pt)
+   must wrap inside their containers instead of overflowing them. */
+.verdict-meta__item, .tech-details__item, .eval-meta__item { min-width: 0; }

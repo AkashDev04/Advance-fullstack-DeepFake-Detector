@@ -493,3 +493,8 @@ input:disabled {
     animation: none;
   }
 }
+
+/* model filenames and emails are long unbroken strings — wrap, don't overflow */
+.admin-model__grid > *, .admin-user__identity, .admin-activity__item { min-width: 0; }
+.admin-model__grid strong, .admin-user__identity strong, .admin-user__identity span,
+.admin-activity__item strong, .admin-activity__item span { overflow-wrap: anywhere; word-break: break-word; }

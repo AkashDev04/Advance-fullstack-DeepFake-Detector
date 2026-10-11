@@ -20,3 +20,18 @@ describe("spectrumGeometry", () => {
     expect(spectrumGeometry(-0.2, 0.5).marker).toBe(0);
   });
 });
+
+import { verdictAt } from "./spectrum";
+describe("verdictAt", () => {
+  it("matches the ml-service rule at the default threshold", () => {
+    expect(verdictAt(0.7, 0.5)).toBe("REAL");
+    expect(verdictAt(0.3, 0.5)).toBe("FAKE");
+  });
+  it("reports UNCERTAIN when neither side clears a strict threshold", () => {
+    expect(verdictAt(0.6, 0.8)).toBe("UNCERTAIN");
+  });
+  it("flips a REAL call once the bar is raised past its score", () => {
+    expect(verdictAt(0.85, 0.8)).toBe("REAL");
+    expect(verdictAt(0.85, 0.9)).toBe("UNCERTAIN");
+  });
+});

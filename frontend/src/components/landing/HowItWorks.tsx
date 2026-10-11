@@ -32,7 +32,7 @@ export function HowItWorks() {
         </div>
         <div className="pipeline">
           {STEPS.map((step) => (
-            <div className="pipeline__step" key={step.n}>
+            <div className="pipeline__step" key={step.n} style={{ "--i": Number(step.n) - 1 } as React.CSSProperties}>
               <span className="pipeline__number">{step.n}</span>
               <h3 className="pipeline__title">{step.title}</h3>
               <p className="pipeline__body">{step.body}</p>

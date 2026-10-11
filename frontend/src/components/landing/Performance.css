@@ -1,0 +1,21 @@
+.perf { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 56px; align-items: center; }
+.perf code { font-family: var(--font-mono); font-size: 0.85em; padding: 1px 7px; border-radius: 6px; background: var(--surface-800); }
+.perf__metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 30px 0 24px; }
+.perf-metric { padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); }
+.perf-metric__value { display: block; font-family: var(--font-display); font-weight: 800; font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.5rem); line-height: 1; background: linear-gradient(120deg, var(--accent-cyan), var(--accent-violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.perf-metric__label { display: block; margin-top: 8px; font-size: 0.78rem; color: var(--text-tertiary); }
+.perf__link { margin-top: 4px; }
+
+.perf__matrix { margin: 0; padding: 26px; }
+.perf__matrix-title { font-size: 0.8rem; font-weight: 600; color: var(--text-tertiary); margin-bottom: 16px; }
+.perf__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.perf__cell { display: flex; flex-direction: column; justify-content: center; gap: 4px; aspect-ratio: 1.15; padding: 14px; border-radius: 12px; border: 1px solid transparent; transition: transform 0.2s var(--ease-out); }
+.perf__cell strong { font-family: var(--font-display); font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); line-height: 1; }
+.perf__cell span { font-size: 0.68rem; color: var(--text-secondary); }
+.perf__cell--good { background: rgba(52, 231, 168, calc(var(--s) * 0.34)); border-color: rgba(52, 231, 168, 0.35); }
+.perf__cell--good strong { color: var(--verdict-real); }
+.perf__cell--bad { background: rgba(255, 84, 112, calc(var(--s) * 1.4)); border-color: rgba(255, 84, 112, 0.3); }
+.perf__cell--bad strong { color: var(--verdict-fake); }
+@media (hover: hover) and (pointer: fine) { .perf__cell:hover { transform: translateY(-3px); } }
+.perf__foot { margin: 16px 0 0; font-size: 0.76rem; line-height: 1.55; color: var(--text-tertiary); }
+@media (max-width: 860px) { .perf { grid-template-columns: 1fr; gap: 36px; } }

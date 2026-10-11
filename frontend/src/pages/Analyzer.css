@@ -88,3 +88,8 @@
 .analyzer__results { display: grid; gap: 24px; }
 .analyzer__results > * { margin-top: 0 !important; min-width: 0; }
 .analyzer__results > .panel { box-shadow: var(--shadow-soft); }
+
+.analyzer__intro { margin: 20px 0 30px; }
+.analyzer__verdict { min-width: 0; display: flex; flex-direction: column; }
+.analyzer__verdict > .panel { flex: 1; }
+.analyzer__submit { margin-top: 16px; }

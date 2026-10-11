@@ -1,3 +1,4 @@
+import { ExplainDemo } from "./ExplainDemo";
 import "./Explainability.css";
 
 export function Explainability() {
@@ -15,8 +16,7 @@ export function Explainability() {
           <ul className="explain__list">
             <li>
               <strong>Region-level attention</strong>
-              Computed from the last convolutional block and resized back onto your original
-              image, pixel for pixel.
+              Computed from several late convolutional blocks, blended with extra weight on the deepest ones, then resized back onto your original image.
             </li>
             <li>
               <strong>Read alongside the verdict</strong>
@@ -30,9 +30,7 @@ export function Explainability() {
             </li>
           </ul>
         </div>
-        <div className="explain__visual" role="img" aria-label="Illustration of a Grad-CAM attention overlay">
-          <span className="explain__visual-label">Grad-CAM · last convolutional block</span>
-        </div>
+        <ExplainDemo />
       </div>
     </section>
   );

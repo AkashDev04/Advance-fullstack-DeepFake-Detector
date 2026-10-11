@@ -51,7 +51,7 @@
   border-color: var(--accent-cyan);
   box-shadow: var(--shadow-glow);
 }
-.upload-preview img { width: 100%; display: block; aspect-ratio: 4 / 3; object-fit: cover; }
+.upload-preview img { width: 100%; display: block; height: clamp(200px, 32vh, 300px); object-fit: contain; background: #06070b; }
 
 .upload-preview__meta {
   display: flex;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AppNav } from "../components/app/AppNav";
 import { UploadZone } from "../components/app/UploadZone";
 import { ThresholdControl } from "../components/app/ThresholdControl";
@@ -31,6 +31,7 @@ export function Analyzer() {
 
   const [history, setHistory] = useState<AnalysisResult[]>([]);
 
+  const verdictRef = useRef<HTMLDivElement>(null);
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
 
   useEffect(() => {
@@ -38,6 +39,14 @@ export function Analyzer() {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+
+  // On narrow screens the verdict stacks below the form — bring it into view when it lands.
+  const resultId = result?._id;
+  useEffect(() => {
+    if (!resultId || window.innerWidth > 900) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    verdictRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }, [resultId]);
 
   // Saved history only exists for logged-in users; anonymous visitors just
   // see what they analyzed in this page visit (kept in memory below).
@@ -113,15 +122,17 @@ export function Analyzer() {
               onSelect={(f) => { setFile(f); setResult(null); setForensics(null); setError(null); }}
               onError={setError}
             />
-            <SampleLinks />
-            <ThresholdControl value={threshold} onChange={setThreshold} />
             <button type="button" className="btn btn--primary analyzer__submit" onClick={handleAnalyze} disabled={!file || loading}>
-              {loading ? "Analyzing…" : "Run analysis"}
+              {loading ? "Analyzing…" : result ? "Run again" : "Run analysis"}
             </button>
             {error && <p className="analyzer__error">{error}</p>}
+            <ThresholdControl value={threshold} onChange={setThreshold} />
+            <SampleLinks compact={Boolean(file)} />
           </div>
 
-          {quota ? <QuotaExceeded scope={quota.scope} limit={quota.limit} resetAt={quota.resetAt} /> : <VerdictPanel result={result} loading={loading} />}
+          <div ref={verdictRef} className="analyzer__verdict">
+            {quota ? <QuotaExceeded scope={quota.scope} limit={quota.limit} resetAt={quota.resetAt} /> : <VerdictPanel result={result} loading={loading} />}
+          </div>
         </div>
 
         {!quota && result && (
@@ -129,7 +140,7 @@ export function Analyzer() {
             <h2 className="analyzer__section-title">Analysis breakdown</h2>
             <div className="analyzer__results">
               <ReportDownload result={result} forensics={forensics} file={file} />
-              <DecisionBreakdown result={result} forensics={forensics} originalUrl={previewUrl} />
+              <DecisionBreakdown result={result} forensics={forensics} forensicsLoading={forensicsLoading} originalUrl={previewUrl} />
               <EvidencePanel forensics={forensics} loading={forensicsLoading} error={forensicsError} />
               <TechnicalDetails result={result} forensics={forensics} />
             </div>

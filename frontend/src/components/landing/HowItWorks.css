@@ -22,3 +22,9 @@
 .pipeline__body { color: var(--text-secondary); font-size: var(--step--1); margin: 0; max-width: 34ch; }
 
 @media (max-width: 780px) { .pipeline { grid-template-columns: 1fr; } .pipeline__step { padding-right: 0; } }
+
+.pipeline__step::before { transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet)); height: 2px; }
+.reveal--visible .pipeline__step::before { transform: scaleX(1); transition: transform 0.9s var(--ease-out) calc(var(--i, 0) * 180ms + 200ms); }
+.pipeline__number { transition: transform 0.3s var(--ease-out), border-color 0.3s; }
+@media (hover: hover) and (pointer: fine) { .pipeline__step:hover .pipeline__number { transform: scale(1.12); border-color: var(--accent-cyan); } }
+@media (prefers-reduced-motion: reduce) { .pipeline__step::before { transform: none; } }

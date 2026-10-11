@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
+import { LogoMark } from "../common/LogoMark";
 import "../../styles/landing.css";
 
 export function Nav() {
   return (
     <nav className="landing__nav">
       <Link to="/" className="wordmark">
-        <span className="wordmark__mark" aria-hidden="true" />
+        <LogoMark size={30} />
         Deepfake Forensics
       </Link>
       <div className="nav-actions">

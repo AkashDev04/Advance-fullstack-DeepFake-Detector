@@ -4,9 +4,19 @@ import "./SampleLinks.css";
 // trained on frontal portraits, so these point at the kind of input it is
 // actually reliable on.
 const REAL_URL = "https://www.google.com/search?q=raw+headshot+portrait+photo&udm=2";
-const FAKE_URL = "https://www.google.com/search?tbnid=0knHhZljEWecyM&tbnh=0&tbnw=0&cs=1&sca_esv=b1234865c858a64b&sxsrf=APpeQnvxvRBQIrwzuq2RNeD3AqP7e7GlCg:1791346174166&udm=2&tbs=rimg:CdJJx4WZYxFnYQUh8l4zbsS-4AIA&q=stylegan3&sa=X&ved=2ahUKEwjujYTDhKeXAxUuleEIHSSMPTsQuIIBegQIOBAA&biw=1536&bih=742&dpr=1.25";
+const FAKE_URL = "https://www.google.com/search?q=stylegan3+generated+face&udm=2";
 
-export function SampleLinks() {
+export function SampleLinks({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <p className="samples samples--compact">
+        Need test portraits?{" "}
+        <a href={REAL_URL} target="_blank" rel="noopener noreferrer">Real headshots ↗</a>
+        {" · "}
+        <a href={FAKE_URL} target="_blank" rel="noopener noreferrer">AI-generated faces ↗</a>
+      </p>
+    );
+  }
   return (
     <div className="samples">
       <p className="samples__title">No portrait handy? Grab test samples</p>

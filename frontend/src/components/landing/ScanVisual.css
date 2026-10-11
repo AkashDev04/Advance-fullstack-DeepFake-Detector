@@ -1,0 +1,48 @@
+.scanv__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(90% 70% at 30% 10%, rgba(139, 125, 251, 0.18), transparent 60%),
+    radial-gradient(70% 60% at 85% 95%, rgba(79, 209, 255, 0.12), transparent 60%),
+    var(--surface-800);
+  box-shadow: 0 40px 100px -30px rgba(79, 209, 255, 0.25);
+}
+.scanv__grid { position: absolute; inset: 0; opacity: 0.35; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 75%); -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 75%); }
+.scanv__svg { position: absolute; left: 50%; top: 10%; width: 58%; transform: translateX(-50%); transition: transform 0.7s var(--ease-out); }
+.scanv__frame[data-stage="0"] .scanv__svg { transform: translateX(-50%) translateY(10px) scale(0.97); }
+
+.scanv__heat { opacity: 0; transition: opacity 0.8s var(--ease-out); }
+.scanv__frame:not([data-stage="0"]) .scanv__heat { opacity: 1; }
+
+.scanv__beam { position: absolute; left: 0; right: 0; top: 0; height: 110px; opacity: 0; background: linear-gradient(180deg, transparent, rgba(79, 209, 255, 0.28), transparent); transform: translateY(-110px); }
+.scanv__frame[data-stage="1"] .scanv__beam { opacity: 1; animation: scanv-sweep 2.1s var(--ease-in-out, ease-in-out) both; }
+@keyframes scanv-sweep { from { transform: translateY(-110px); } to { transform: translateY(calc(100% * 5)); } }
+
+.scanv__chip { position: absolute; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; font-size: 0.7rem; font-weight: 600; color: var(--text-secondary); background: rgba(8, 9, 13, 0.78); border: 1px solid var(--line-strong); opacity: 0; transform: translateY(8px) scale(0.95); transition: opacity 0.45s var(--ease-out), transform 0.45s var(--ease-out); }
+.scanv__chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 8px var(--accent-cyan); }
+.scanv__chip--0 { left: 6%; top: 14%; }
+.scanv__chip--1 { right: 5%; top: 30%; }
+.scanv__chip--2 { left: 4%; top: 56%; }
+.scanv__chip--3 { right: 7%; top: 68%; }
+.scanv__frame[data-stage="2"] .scanv__chip, .scanv__frame[data-stage="3"] .scanv__chip { opacity: 1; transform: none; }
+
+.scanv__verdict { position: absolute; left: 22px; right: 22px; bottom: 20px; display: flex; align-items: center; gap: 9px; padding: 10px 16px; border-radius: 999px; font-size: 0.76rem; font-weight: 600; color: var(--text-secondary); background: rgba(8, 9, 13, 0.82); border: 1px solid var(--line-strong); opacity: 0; transform: translateY(10px); transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out); }
+.scanv__verdict-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan); }
+.scanv__frame[data-stage="3"] .scanv__verdict { opacity: 1; transform: none; }
+
+.scanv__steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0 0; padding: 0; }
+.scanv__step { font-size: 0.74rem; color: var(--text-tertiary); transition: color 0.3s; }
+.scanv__step-bar { display: block; height: 3px; margin-bottom: 8px; border-radius: 999px; background: var(--line-strong); position: relative; overflow: hidden; }
+.scanv__step-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet)); transform: scaleX(0); transform-origin: left; }
+.scanv__step.is-done .scanv__step-bar::after { transform: scaleX(1); }
+.scanv__step.is-active { color: var(--text-primary); font-weight: 600; }
+.scanv__step.is-active .scanv__step-bar::after { animation: scanv-fill 2.2s linear forwards; }
+@keyframes scanv-fill { to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .scanv__frame[data-stage="1"] .scanv__beam { animation: none; opacity: 0; }
+  .scanv__step.is-active .scanv__step-bar::after { animation: none; transform: scaleX(1); }
+}

@@ -61,3 +61,63 @@ export function buildIndicators(forensics: ForensicsResult | null): Indicator[] 
 
   return items;
 }
+
+// ───── supplementary-check ledger: how each heuristic lines up with the verdict ─────
+export type Stance = "flags" | "clear" | "neutral";
+export interface Check {
+  label: string;
+  stance: Stance;
+  text: string;
+}
+
+const CHECK_LABELS = ["Error level (ELA)", "JPEG ghost", "Frequency (DCT)", "Metadata"] as const;
+
+// Index-aligned with buildIndicators(): ELA, Ghost, DCT, Metadata. "neutral"
+// is reserved for "had nothing to say" (no EXIF), which is not evidence either way.
+export function buildChecks(forensics: ForensicsResult | null): Check[] {
+  if (!forensics) return [];
+  const ind = buildIndicators(forensics);
+  const stances: Stance[] = [
+    forensics.ela.elevated ? "flags" : "clear",
+    forensics.jpeg_ghost.elevated ? "flags" : "clear",
+    forensics.dct.elevated ? "flags" : "clear",
+    !forensics.metadata.has_exif ? "neutral" : forensics.metadata.likely_ai_or_edited_signature ? "flags" : "clear",
+  ];
+  return CHECK_LABELS.map((label, i) => ({ label, stance: stances[i], text: ind[i].text }));
+}
+
+export interface Agreement {
+  decisive: boolean;
+  supporting: number;
+  opposing: number;
+  neutral: number;
+  total: number;
+}
+
+export function checkAgreement(verdict: AnalysisResult["verdict"], checks: Check[]): Agreement {
+  const want: Stance | null = verdict === "FAKE" ? "flags" : verdict === "REAL" ? "clear" : null;
+  const neutral = checks.filter((c) => c.stance === "neutral").length;
+  if (!want) return { decisive: false, supporting: 0, opposing: 0, neutral, total: checks.length };
+  return {
+    decisive: true,
+    supporting: checks.filter((c) => c.stance === want).length,
+    opposing: checks.filter((c) => c.stance !== "neutral" && c.stance !== want).length,
+    neutral,
+    total: checks.length,
+  };
+}
+
+// Plain-language reading of the pattern. Hedged on purpose: these are
+// heuristics, and the strongest pattern worth explaining is the common one —
+// a fully generated face has no edit history for ELA/Ghost to find.
+export function agreementNote(verdict: AnalysisResult["verdict"], a: Agreement): string {
+  if (!a.decisive) return "With no firm verdict, treat the checks below as leads to follow rather than a tally.";
+  if (verdict === "FAKE") {
+    return a.supporting === 0
+      ? "Fully AI-generated faces often carry a clean compression history, so quiet heuristics don't contradict a synthetic call — the classifier and its attention map carry this verdict."
+      : "Independent checks pointing the same way add weight to the call, though each remains a heuristic.";
+  }
+  return a.opposing > 0
+    ? "A flagged heuristic on an authentic call usually means the file was re-saved or edited after capture — worth a look, not proof of a fake."
+    : "Nothing in the supplementary checks disputes the classifier.";
+}

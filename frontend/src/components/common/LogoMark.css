@@ -1,0 +1,34 @@
+.logo-mark { display: block; flex-shrink: 0; overflow: visible; }
+.logo-mark__ticks, .logo-mark__iris { transform-box: fill-box; transform-origin: center; }
+.logo-mark__sweep { transform-box: view-box; transform-origin: 100px 100px; }
+
+.logo-mark--animated .logo-mark__ticks { animation: lm-spin-rev 90s linear infinite; }
+.logo-mark--animated .logo-mark__sweep { animation: lm-spin 9s linear infinite; }
+.logo-mark--animated .logo-mark__iris { animation: lm-breathe 5s var(--ease-in-out, ease-in-out) infinite; }
+
+@keyframes lm-spin { to { transform: rotate(360deg); } }
+@keyframes lm-spin-rev { to { transform: rotate(-360deg); } }
+@keyframes lm-breathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.18); opacity: 1; } }
+
+.backdrop-logo {
+  position: fixed;
+  top: 50%;
+  right: -26vmin;
+  z-index: -1;
+  width: 96vmin;
+  height: 96vmin;
+  margin-top: -48vmin;
+  opacity: 0.1;
+  pointer-events: none;
+  contain: strict;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+  animation: backdrop-in 1.6s var(--ease-out) both;
+}
+.backdrop-logo .logo-mark { width: 100%; height: 100%; }
+@keyframes backdrop-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 0.1; transform: none; } }
+
+@media (max-width: 860px) { .backdrop-logo { right: -40vmin; opacity: 0.07; } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark--animated .logo-mark__ticks, .logo-mark--animated .logo-mark__sweep, .logo-mark--animated .logo-mark__iris { animation: none; }
+}

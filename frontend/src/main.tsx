@@ -7,12 +7,14 @@ import { Analyzer } from "./pages/Analyzer";
 import { Auth } from "./pages/Auth";
 import { Evaluation } from "./pages/Evaluation";
 import { Admin } from "./pages/Admin";
+import { BackdropLogo } from "./components/common/LogoMark";
 import "./styles/global.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <AuthProvider>
       <BrowserRouter>
+        <BackdropLogo />
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/app" element={<Analyzer />} />

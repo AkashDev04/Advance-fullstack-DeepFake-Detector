@@ -6,17 +6,7 @@ import "./SampleLinks.css";
 const REAL_URL = "https://www.google.com/search?q=raw+headshot+portrait+photo&udm=2";
 const FAKE_URL = "https://www.google.com/search?q=stylegan3+generated+face&udm=2";
 
-export function SampleLinks({ compact = false }: { compact?: boolean }) {
-  if (compact) {
-    return (
-      <p className="samples samples--compact">
-        Need test portraits?{" "}
-        <a href={REAL_URL} target="_blank" rel="noopener noreferrer">Real headshots ↗</a>
-        {" · "}
-        <a href={FAKE_URL} target="_blank" rel="noopener noreferrer">AI-generated faces ↗</a>
-      </p>
-    );
-  }
+export function SampleLinks() {
   return (
     <div className="samples">
       <p className="samples__title">No portrait handy? Grab test samples</p>

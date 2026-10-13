@@ -1,3 +1,4 @@
+/* Foreground logo */
 .logo-mark { display: block; flex-shrink: 0; overflow: visible; }
 .logo-mark__ticks, .logo-mark__iris { transform-box: fill-box; transform-origin: center; }
 .logo-mark__sweep { transform-box: view-box; transform-origin: 100px 100px; }
@@ -10,25 +11,90 @@
 @keyframes lm-spin-rev { to { transform: rotate(-360deg); } }
 @keyframes lm-breathe { 0%, 100% { transform: scale(1); opacity: 0.9; } 50% { transform: scale(1.18); opacity: 1; } }
 
+/*
+ * The oversized background mark is intentionally quieter than the product
+ * logo: thin outlines, an open centre and very slow motion keep it atmospheric
+ * rather than competing with the page content.
+ */
 .backdrop-logo {
   position: fixed;
   top: 50%;
-  right: -26vmin;
+  right: -29vmin;
   z-index: -1;
-  width: 96vmin;
-  height: 96vmin;
-  margin-top: -48vmin;
-  opacity: 0.1;
+  width: 92vmin;
+  height: 92vmin;
+  margin-top: -46vmin;
+  opacity: 0.24;
   pointer-events: none;
   contain: strict;
-  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
-  animation: backdrop-in 1.6s var(--ease-out) both;
+  -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+  animation: backdrop-in 1.8s var(--ease-out) both;
 }
-.backdrop-logo .logo-mark { width: 100%; height: 100%; }
-@keyframes backdrop-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 0.1; transform: none; } }
+.backdrop-logo .logo-mark {
+  width: 100%;
+  height: 100%;
+  animation: lm-backdrop-rotate 180s linear infinite;
+}
+.backdrop-logo .logo-mark__outer-ring {
+  stroke-width: 1.65;
+  opacity: 0.98;
+  filter: drop-shadow(0 0 3px rgba(79, 209, 255, 0.72)) drop-shadow(0 0 11px rgba(79, 209, 255, 0.32));
+}
+.backdrop-logo .logo-mark__tick-ring {
+  stroke-width: 1;
+  stroke-dasharray: 1 10;
+  opacity: 0.62;
+}
+.backdrop-logo .logo-mark__sweep {
+  animation-duration: 42s;
+}
+.backdrop-logo .logo-mark__sweep-fill {
+  opacity: 0.12;
+}
+.backdrop-logo .logo-mark__sweep-line {
+  stroke-width: 1.35;
+  opacity: 0.82;
+  filter: drop-shadow(0 0 5px rgba(79, 209, 255, 0.6));
+}
+.backdrop-logo .logo-mark__hexagon {
+  stroke-width: 1.1;
+  opacity: 0.38;
+}
+.backdrop-logo .logo-mark__iris {
+  fill: none;
+  stroke: rgba(79, 209, 255, 0.7);
+  stroke-width: 1.1;
+  opacity: 0.28;
+  animation: lm-backdrop-breathe 9s ease-in-out infinite;
+}
+.backdrop-logo .logo-mark__core {
+  fill: #08090d;
+  opacity: 0.42;
+}
+.backdrop-logo .logo-mark__cardinal-ticks {
+  stroke-width: 1.2;
+  opacity: 0.48;
+}
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 0.24; } }
+@keyframes lm-backdrop-rotate { to { transform: rotate(360deg); } }
+@keyframes lm-backdrop-breathe { 0%, 100% { transform: scale(1); opacity: 0.38; } 50% { transform: scale(1.035); opacity: 0.56; } }
 
-@media (max-width: 860px) { .backdrop-logo { right: -40vmin; opacity: 0.07; } }
+.backdrop-logo::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(79, 209, 255, 0.075), rgba(139, 125, 251, 0.025) 58%, transparent 100%);
+}
+
+@media (max-width: 860px) {
+  .backdrop-logo { right: -43vmin; opacity: 0.16; }
+  @keyframes backdrop-in { from { opacity: 0; } to { opacity: 0.16; } }
+}
 @media (prefers-reduced-motion: reduce) {
-  .logo-mark--animated .logo-mark__ticks, .logo-mark--animated .logo-mark__sweep, .logo-mark--animated .logo-mark__iris { animation: none; }
+  .logo-mark--animated .logo-mark__ticks,
+  .logo-mark--animated .logo-mark__sweep,
+  .logo-mark--animated .logo-mark__iris,
+  .backdrop-logo .logo-mark { animation: none; }
 }

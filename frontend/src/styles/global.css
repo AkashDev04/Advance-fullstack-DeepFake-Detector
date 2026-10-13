@@ -35,12 +35,9 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
     radial-gradient(54% 38% at 18% -8%, rgba(79, 209, 255, 0.14), transparent 66%),
     radial-gradient(44% 34% at 92% 12%, rgba(255, 111, 145, 0.09), transparent 62%),
     radial-gradient(62% 46% at 52% 108%, rgba(52, 231, 168, 0.07), transparent 62%);
-  background-size: 48px 48px, 48px 48px, auto, auto, auto;
 }
 
 body::after {
@@ -76,10 +73,11 @@ button { cursor: pointer; }
 /* Reusable scroll-reveal primitive (see components/common/Reveal.tsx) */
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.7s var(--ease-soft), transform 0.7s var(--ease-soft);
+  transform: translate3d(0, 26px, 0) scale(0.992);
+  transition: opacity 0.78s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.78s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: opacity, transform;
 }
-.reveal--visible { opacity: 1; transform: translateY(0); }
+.reveal--visible { opacity: 1; transform: translate3d(0, 0, 0) scale(1); will-change: auto; }
 
 @keyframes page-fade-up {
   from { opacity: 0; transform: translateY(12px); }

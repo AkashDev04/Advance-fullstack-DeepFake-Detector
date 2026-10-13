@@ -35,18 +35,18 @@ export function LogoMark({ size = 28, animated = false, className = "" }: Props)
           <stop offset="100%" stopColor="#4fd1ff" stopOpacity="1" />
         </linearGradient>
       </defs>
-      <circle cx="100" cy="100" r="94" fill="none" stroke={`url(#${grad})`} strokeWidth="3" />
+      <circle className="logo-mark__outer-ring" cx="100" cy="100" r="94" fill="none" stroke={`url(#${grad})`} strokeWidth="3" />
       <g className="logo-mark__ticks">
-        <circle cx="100" cy="100" r="82" fill="none" stroke={`url(#${grad})`} strokeWidth="2" strokeDasharray="1.5 9" strokeLinecap="round" opacity="0.8" />
+        <circle className="logo-mark__tick-ring" cx="100" cy="100" r="82" fill="none" stroke={`url(#${grad})`} strokeWidth="2" strokeDasharray="1.5 9" strokeLinecap="round" opacity="0.8" />
       </g>
       <g className="logo-mark__sweep">
-        <path d="M100 100 L100 18 A82 82 0 0 1 171 59 Z" fill={`url(#${sweep})`} opacity="0.35" />
-        <path d="M100 18 A82 82 0 0 1 171 59" fill="none" stroke="#4fd1ff" strokeWidth="3" strokeLinecap="round" />
+        <path className="logo-mark__sweep-fill" d="M100 100 L100 18 A82 82 0 0 1 171 59 Z" fill={`url(#${sweep})`} opacity="0.35" />
+        <path className="logo-mark__sweep-line" d="M100 18 A82 82 0 0 1 171 59" fill="none" stroke="#4fd1ff" strokeWidth="3" strokeLinecap="round" />
       </g>
-      <polygon points="100,52 141,76 141,124 100,148 59,124 59,76" fill="none" stroke={`url(#${grad})`} strokeWidth="3.5" strokeLinejoin="round" />
+      <polygon className="logo-mark__hexagon" points="100,52 141,76 141,124 100,148 59,124 59,76" fill="none" stroke={`url(#${grad})`} strokeWidth="3.5" strokeLinejoin="round" />
       <circle className="logo-mark__iris" cx="100" cy="100" r="22" fill={`url(#${grad})`} />
-      <circle cx="100" cy="100" r="8" fill="#08090d" />
-      <path d="M100 8v14M100 178v14M8 100h14M178 100h14" stroke="#4fd1ff" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
+      <circle className="logo-mark__core" cx="100" cy="100" r="8" fill="#08090d" />
+      <path className="logo-mark__cardinal-ticks" d="M100 8v14M100 178v14M8 100h14M178 100h14" stroke="#4fd1ff" strokeWidth="3" strokeLinecap="round" opacity="0.9" />
     </svg>
   );
 }

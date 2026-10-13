@@ -10,5 +10,3 @@
 .samples__hint a { color: var(--accent-cyan); }
 @media (max-width: 520px) { .samples__row { grid-template-columns: 1fr; } }
 
-.samples--compact { padding: 0; margin: 14px 0 0; border: 0; background: none; font-size: 0.76rem; color: var(--text-tertiary); }
-.samples--compact a { color: var(--accent-cyan); }

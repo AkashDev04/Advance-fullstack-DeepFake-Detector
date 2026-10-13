@@ -127,7 +127,7 @@ export function Analyzer() {
             </button>
             {error && <p className="analyzer__error">{error}</p>}
             <ThresholdControl value={threshold} onChange={setThreshold} />
-            <SampleLinks compact={Boolean(file)} />
+            <SampleLinks />
           </div>
 
           <div ref={verdictRef} className="analyzer__verdict">

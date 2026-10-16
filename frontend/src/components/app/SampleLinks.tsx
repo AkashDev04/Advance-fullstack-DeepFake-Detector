@@ -4,7 +4,7 @@ import "./SampleLinks.css";
 // trained on frontal portraits, so these point at the kind of input it is
 // actually reliable on.
 const REAL_URL = "https://www.google.com/search?q=raw+headshot+portrait+photo&udm=2";
-const FAKE_URL = "https://www.google.com/search?q=stylegan3+generated+face&udm=2";
+const FAKE_URL = "https://www.google.com/search?tbnid=0knHhZljEWecyM&tbnh=0&tbnw=0&cs=1&sca_esv=b1234865c858a64b&sxsrf=APpeQnt9ZvL54lFE3LUjmeutYHziyiUzrw:1792128766178&udm=2&tbs=rimg:CdJJx4WZYxFnYQUh8l4zbsS-4AIA&q=stylegan3+synthetic+person&sa=X&ved=2ahUKEwj55_3z572XAxXYjOEIHS8pIogQuIIBegQIORAA&biw=1536&bih=742&dpr=1.25";
 
 export function SampleLinks() {
   return (
